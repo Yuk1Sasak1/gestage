@@ -40,7 +40,7 @@ export function HomePage() {
                     発表を始める
                     <ArrowRight className="size-4" />
                 </Button>
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" onClick={() => navigate("/join")}>
                     発表に参加
                 </Button>
             </div>
