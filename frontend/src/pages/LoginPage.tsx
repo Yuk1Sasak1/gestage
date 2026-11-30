@@ -59,9 +59,17 @@ export function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="text-sm font-medium">
-              パスワード
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="password" className="text-sm font-medium">
+                パスワード
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs text-neutral-500 hover:text-black"
+              >
+                パスワードを忘れた場合
+              </Link>
+            </div>
 
             <div className="relative mt-2">
               <input
@@ -108,8 +116,8 @@ export function LoginPage() {
           ホームに戻る
         </Link>
 
-      </div>
+      </div >
 
-    </main>
+    </main >
   )
 }
