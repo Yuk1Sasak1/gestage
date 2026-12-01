@@ -12,6 +12,12 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
 import { pdfjs } from "@/lib/pdf"
 import { useGesture } from "@/hooks/useGesture"
+import { Mic, MicOff, Settings } from "lucide-react"
+import { useVoiceEffects } from "@/hooks/useVoiceEffects"
+import {
+    VoiceEffectsPanel,
+    VoiceEffectOverlay,
+} from "@/components/presentation/VoiceEffectsPanel"
 
 type PdfViewerProps = {
     file: File
@@ -27,6 +33,8 @@ export function PdfViewer({ file }: PdfViewerProps) {
     const [isFullscreen, setIsFullscreen] = useState(false)
     const [gestureEnabled, setGestureEnabled] = useState(false)
     const [aspectRatio, setAspectRatio] = useState(16 / 9)
+    const [showVoiceSettings, setShowVoiceSettings] = useState(false)
+    const voice = useVoiceEffects(pdf, pageNumber)
 
     // ページ切り替え
     const nextPage = useCallback(() => {
@@ -303,6 +311,8 @@ export function PdfViewer({ file }: PdfViewerProps) {
                         }
                     />
 
+                    <VoiceEffectOverlay rule={voice.activeRule} />
+
                     {/* ジェスチャーポインター */}
                     {pointer && (
                         <div
@@ -393,14 +403,63 @@ export function PdfViewer({ file }: PdfViewerProps) {
                     <span
                         role="status"
                         className={`text-xs ${status === "認識中"
-                                ? "text-green-500"
-                                : "opacity-70"
+                            ? "text-green-500"
+                            : "opacity-70"
                             }`}
                     >
                         {status}
                     </span>
 
+                    <Button
+                        variant={voice.enabled ? "default" : "outline"}
+                        size="icon"
+                        aria-label="音声認識の切り替え"
+                        aria-pressed={voice.enabled}
+                        onClick={voice.toggle}
+                        className={
+                            isFullscreen && !voice.enabled
+                                ? "text-black"
+                                : ""
+                        }
+                    >
+                        {voice.enabled ? <Mic /> : <MicOff />}
+                    </Button>
+
+                    <span
+                        role="status"
+                        className="text-xs opacity-70"
+                    >
+                        音声：{voice.status}
+                    </span>
+
+                    {!isFullscreen && (
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label="強調演出の設定"
+                            onClick={() =>
+                                setShowVoiceSettings((prev) => !prev)
+                            }
+                        >
+                            <Settings />
+                        </Button>
+                    )}
+
+
                 </div>
+            )}
+            {showVoiceSettings && !isFullscreen && (
+                <VoiceEffectsPanel
+                    rules={voice.rules}
+                    regions={voice.regions}
+                    onUpdate={voice.updateRule}
+                    onPreview={(rule) => {
+                        viewerRef.current?.scrollIntoView({
+                            block: "start",
+                        })
+                        voice.preview(rule)
+                    }}
+                />
             )}
         </div>
     )
