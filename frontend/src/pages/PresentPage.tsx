@@ -4,10 +4,33 @@ import { ArrowLeft, FileUp, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { DragEvent } from "react"
 
+const MAX_FILE_SIZE = 50 * 1024 * 1024
+
 export function PresentPage() {
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
+  const [error, setError] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const handleFile = (selectedFile: File) => {
+    setError("")
+
+    if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
+      setError("PDFファイルを選択してください。")
+      return
+    }
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      setError("ファイルサイズは50MB以下にしてください。")
+      return
+    }
+
+    if (selectedFile.size === 0) {
+      setError("空のファイルは読み込めません。")
+      return
+    }
+
+    setFile(selectedFile)
+  }
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault()
@@ -16,7 +39,7 @@ export function PresentPage() {
     const droppedFile = e.dataTransfer.files[0]
 
     if (droppedFile) {
-      setFile(droppedFile)
+      handleFile(droppedFile)
     }
   }
 
@@ -82,8 +105,9 @@ export function PresentPage() {
             onChange={(e) => {
               const selectedFile = e.target.files?.[0]
               if (selectedFile) {
-                setFile(selectedFile)
+                handleFile(selectedFile)
               }
+              e.target.value = ""
             }}
           />
 
@@ -97,8 +121,17 @@ export function PresentPage() {
           </Button>
 
           <p className="mt-4 text-xs text-neutral-400">
-            対応形式：PDF
+            対応形式：PDF(最大50MB)
           </p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 w-full rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+            >
+              {error}
+            </div>
+          )}
 
           {file && (
             <div className="mt-6 w-full rounded-lg border bg-white p-4">
