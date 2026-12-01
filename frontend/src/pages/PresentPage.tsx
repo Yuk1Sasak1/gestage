@@ -1,9 +1,12 @@
-
+import { useState, useRef } from "react"
 import { Link } from "react-router-dom"
 import { ArrowLeft, FileUp, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function PresentPage() {
+  const [file, setFile] = useState<File | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
   return (
     <main className="flex-1 bg-white text-black px-6 py-16">
       <div className="mx-auto max-w-4xl">
@@ -38,18 +41,48 @@ export function PresentPage() {
             ドラッグ＆ドロップ、またはファイルを選択
           </p>
 
-          <Button size="lg" className="mt-6">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            className="hidden"
+            onChange={(e) => {
+              const selectedFile = e.target.files?.[0]
+              if (selectedFile) {
+                setFile(selectedFile)
+              }
+            }}
+          />
+          <Button
+            size="lg"
+            className="mt-6"
+            onClick={() => fileInputRef.current?.click()}
+          >
             <Upload className="size-4" />
             ファイルを選択
           </Button>
+
 
           <p className="mt-4 text-xs text-neutral-400">
             対応形式：PDF
           </p>
 
-        </div>
+          {file && (
+            <div className="mt-6 w-full rounded-lg border bg-white p-4">
+              <p className="text-sm font-medium break-all">
+                {file.name}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500">
+                PDFファイルを選択しました
+              </p>
 
+
+
+            </div>
+          )}
+
+        </div>
       </div>
-    </main>
+    </main >
   )
 }
