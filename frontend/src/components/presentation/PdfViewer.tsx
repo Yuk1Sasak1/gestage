@@ -1,9 +1,17 @@
-
 import { useEffect, useRef, useState, useCallback } from "react"
-import { ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react"
+import {
+    ChevronLeft,
+    ChevronRight,
+    Maximize,
+    Minimize,
+    Video,
+    VideoOff,
+} from "lucide-react"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
+
 import { Button } from "@/components/ui/button"
 import { pdfjs } from "@/lib/pdf"
+import { useGesture } from "@/hooks/useGesture"
 
 type PdfViewerProps = {
     file: File
@@ -12,11 +20,33 @@ type PdfViewerProps = {
 export function PdfViewer({ file }: PdfViewerProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const viewerRef = useRef<HTMLDivElement>(null)
-    const [isFullscreen, setIsFullscreen] = useState(false)
+
     const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
     const [pageNumber, setPageNumber] = useState(1)
     const [error, setError] = useState("")
+    const [isFullscreen, setIsFullscreen] = useState(false)
+    const [gestureEnabled, setGestureEnabled] = useState(false)
+    const [aspectRatio, setAspectRatio] = useState(16 / 9)
 
+    // ページ切り替え
+    const nextPage = useCallback(() => {
+        setPageNumber((prev) =>
+            Math.min(prev + 1, pdf?.numPages ?? 1)
+        )
+    }, [pdf])
+
+    const previousPage = useCallback(() => {
+        setPageNumber((prev) => Math.max(prev - 1, 1))
+    }, [])
+
+    // ジェスチャー認識
+    const { videoRef, pointer, status } = useGesture({
+        enabled: gestureEnabled && pdf !== null && !error,
+        onNext: nextPage,
+        onPrevious: previousPage,
+    })
+
+    // 全画面表示の切り替え
     const toggleFullscreen = useCallback(async () => {
         try {
             if (document.fullscreenElement) {
@@ -28,6 +58,8 @@ export function PdfViewer({ file }: PdfViewerProps) {
             console.error("全画面表示の切り替えに失敗しました", error)
         }
     }, [])
+
+    // 全画面表示の状態を監視
     useEffect(() => {
         const handleFullscreenChange = () => {
             setIsFullscreen(
@@ -35,8 +67,6 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 viewerRef.current !== null
             )
         }
-
-
 
         document.addEventListener(
             "fullscreenchange",
@@ -51,10 +81,12 @@ export function PdfViewer({ file }: PdfViewerProps) {
         }
     }, [])
 
-
+    // PDFの読み込み
     useEffect(() => {
         let cancelled = false
-        let loadingTask: ReturnType<typeof pdfjs.getDocument> | undefined
+        let loadingTask:
+            | ReturnType<typeof pdfjs.getDocument>
+            | undefined
 
         const loadPdf = async () => {
             try {
@@ -62,14 +94,18 @@ export function PdfViewer({ file }: PdfViewerProps) {
 
                 if (cancelled) return
 
-                loadingTask = pdfjs.getDocument({ data: buffer })
+                loadingTask = pdfjs.getDocument({
+                    data: buffer,
+                })
 
                 const document = await loadingTask.promise
 
                 if (!cancelled) {
                     setPdf(document)
                 }
-            } catch {
+            } catch (error) {
+                console.error(error)
+
                 if (!cancelled) {
                     setError("PDFの読み込みに失敗しました。")
                 }
@@ -84,6 +120,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
         }
     }, [file])
 
+    // スライドをCanvasに描画
     useEffect(() => {
         if (!pdf) return
 
@@ -97,15 +134,21 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 if (cancelled) return
 
                 const canvas = canvasRef.current
+
                 if (!canvas) return
 
                 const context = canvas.getContext("2d")
+
                 if (!context) return
 
-                const viewport = page.getViewport({ scale: 2 })
+                const viewport = page.getViewport({
+                    scale: 2,
+                })
 
                 canvas.width = Math.ceil(viewport.width)
                 canvas.height = Math.ceil(viewport.height)
+
+                setAspectRatio(viewport.width / viewport.height)
 
                 renderTask = page.render({
                     canvas,
@@ -114,8 +157,9 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 })
 
                 await renderTask.promise
-            } catch {
+            } catch (error) {
                 if (!cancelled) {
+                    console.error(error)
                     setError("スライドの表示に失敗しました。")
                 }
             }
@@ -129,6 +173,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
         }
     }, [pdf, pageNumber])
 
+    // キーボード操作
     useEffect(() => {
         if (!pdf) return
 
@@ -157,16 +202,12 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 case "ArrowRight":
                 case " ":
                     e.preventDefault()
-                    setPageNumber((prev) =>
-                        Math.min(prev + 1, pdf.numPages)
-                    )
+                    nextPage()
                     break
 
                 case "ArrowLeft":
                     e.preventDefault()
-                    setPageNumber((prev) =>
-                        Math.max(prev - 1, 1)
-                    )
+                    previousPage()
                     break
 
                 case "Home":
@@ -182,6 +223,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 case "f":
                 case "F":
                     if (e.repeat) return
+
                     e.preventDefault()
                     void toggleFullscreen()
                     break
@@ -193,8 +235,9 @@ export function PdfViewer({ file }: PdfViewerProps) {
         return () => {
             window.removeEventListener("keydown", handleKeyDown)
         }
-    }, [pdf, toggleFullscreen])
+    }, [pdf, nextPage, previousPage, toggleFullscreen])
 
+    // エラー表示
     if (error) {
         return (
             <p role="alert" className="p-6 text-center text-red-600">
@@ -204,77 +247,161 @@ export function PdfViewer({ file }: PdfViewerProps) {
     }
 
     return (
-
         <div
             ref={viewerRef}
             className={
                 isFullscreen
-                    ? "flex h-screen w-full flex-col bg-black p-2 text-white"
-                    : "w-full"
+                    ? "relative flex h-screen w-full flex-col bg-black p-2 text-white"
+                    : "relative w-full"
             }
         >
+            {/* ジェスチャー認識用カメラ */}
+            <video
+                ref={videoRef}
+                muted
+                autoPlay
+                playsInline
+                className="pointer-events-none absolute size-px opacity-0"
+            />
 
+            {/* 読み込み中 */}
             {!pdf && (
                 <p className="p-10 text-center text-neutral-500">
                     PDFを読み込み中...
                 </p>
             )}
 
-
-            <div className={
-                isFullscreen
-                    ? "flex min-h-0 flex-1 items-center justify-center overflow-hidden"
-                    : "flex justify-center rounded-xl bg-neutral-100 p-4"
-            }>
-                <canvas
-                    ref={canvasRef}
+            {/* スライド表示領域 */}
+            <div
+                className={
+                    isFullscreen
+                        ? "flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+                        : "flex justify-center rounded-xl bg-neutral-100 p-4"
+                }
+            >
+                <div
                     className={
                         isFullscreen
-                            ? "block max-h-full max-w-full object-contain"
-                            : "block h-auto max-w-full shadow-sm"
+                            ? "relative max-h-full max-w-full"
+                            : "relative w-fit max-w-full"
                     }
-                />
+                    style={
+                        isFullscreen
+                            ? {
+                                aspectRatio,
+                                width: `min(100%, calc((100dvh - 88px) * ${aspectRatio}))`,
+                            }
+                            : undefined
+                    }
+                >
+                    <canvas
+                        ref={canvasRef}
+                        className={
+                            isFullscreen
+                                ? "block h-auto w-full"
+                                : "block h-auto max-w-full shadow-sm"
+                        }
+                    />
+
+                    {/* ジェスチャーポインター */}
+                    {pointer && (
+                        <div
+                            className="pointer-events-none absolute z-20 size-5 rounded-full border-2 border-white bg-red-500 shadow-md"
+                            style={{
+                                left: `${pointer.x * 100}%`,
+                                top: `${pointer.y * 100}%`,
+                                transform: "translate(-50%, -50%)",
+                            }}
+                        />
+                    )}
+                </div>
             </div>
 
+            {/* 操作ボタン */}
             {pdf && (
-                <div className="mt-4 flex items-center justify-center gap-4">
+                <div className="mt-4 flex shrink-0 flex-wrap items-center justify-center gap-4 pb-2">
+
+                    {/* 前のページ */}
                     <Button
                         variant="outline"
                         size="icon"
                         aria-label="前のページ"
                         disabled={pageNumber <= 1}
-                        onClick={() => setPageNumber((prev) => prev - 1)}
+                        onClick={previousPage}
+                        className={isFullscreen ? "text-black" : ""}
                     >
                         <ChevronLeft />
                     </Button>
 
+                    {/* ページ番号 */}
                     <span className="text-sm tabular-nums">
                         {pageNumber} / {pdf.numPages}
                     </span>
 
+                    {/* 次のページ */}
                     <Button
                         variant="outline"
                         size="icon"
                         aria-label="次のページ"
                         disabled={pageNumber >= pdf.numPages}
-                        onClick={() => setPageNumber((prev) => prev + 1)}
+                        onClick={nextPage}
+                        className={isFullscreen ? "text-black" : ""}
                     >
                         <ChevronRight />
                     </Button>
 
+                    {/* 全画面表示 */}
                     <Button
                         variant="outline"
                         size="icon"
-                        aria-label={isFullscreen ? "全画面表示を終了" : "全画面表示"}
+                        aria-label={
+                            isFullscreen
+                                ? "全画面表示を終了"
+                                : "全画面表示"
+                        }
                         onClick={toggleFullscreen}
+                        className={isFullscreen ? "text-black" : ""}
                     >
                         {isFullscreen ? <Minimize /> : <Maximize />}
                     </Button>
 
+                    {/* ジェスチャー操作 */}
+                    <Button
+                        variant={gestureEnabled ? "default" : "outline"}
+                        size="icon"
+                        aria-label={
+                            gestureEnabled
+                                ? "ジェスチャー操作を停止"
+                                : "ジェスチャー操作を開始"
+                        }
+                        aria-pressed={gestureEnabled}
+                        onClick={() =>
+                            setGestureEnabled((prev) => !prev)
+                        }
+                        className={
+                            isFullscreen
+                                ? gestureEnabled
+                                    ? "border border-white"
+                                    : "text-black"
+                                : ""
+                        }
+                    >
+                        {gestureEnabled ? <Video /> : <VideoOff />}
+                    </Button>
+
+                    {/* 認識状態 */}
+                    <span
+                        role="status"
+                        className={`text-xs ${status === "認識中"
+                                ? "text-green-500"
+                                : "opacity-70"
+                            }`}
+                    >
+                        {status}
+                    </span>
 
                 </div>
             )}
-
         </div>
     )
 }
