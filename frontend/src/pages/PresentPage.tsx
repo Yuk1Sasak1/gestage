@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { ArrowLeft, FileUp, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { DragEvent } from "react"
+import { PdfViewer } from "@/components/presentation/PdfViewer"
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024
 
@@ -43,8 +44,33 @@ export function PresentPage() {
     }
   }
 
+  if (file) {
+    return (
+      <main className="flex-1 bg-white px-6 py-8 text-black">
+        <div className="mx-auto max-w-6xl">
 
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <p className="truncate text-sm font-medium">
+              {file.name}
+            </p>
 
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFile(null)
+                setError("")
+              }}
+            >
+              資料を変更
+            </Button>
+          </div>
+
+          <PdfViewer file={file} />
+
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="flex-1 bg-white text-black px-6 py-16">
@@ -130,17 +156,6 @@ export function PresentPage() {
               className="mt-4 w-full rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600"
             >
               {error}
-            </div>
-          )}
-
-          {file && (
-            <div className="mt-6 w-full rounded-lg border bg-white p-4">
-              <p className="text-sm font-medium break-all">
-                {file.name}
-              </p>
-              <p className="mt-1 text-xs text-neutral-500">
-                ファイルを選択しました
-              </p>
             </div>
           )}
 
