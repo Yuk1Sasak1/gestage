@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
 import { pdfjs } from "@/lib/pdf"
@@ -11,10 +11,44 @@ type PdfViewerProps = {
 
 export function PdfViewer({ file }: PdfViewerProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
-
+    const viewerRef = useRef<HTMLDivElement>(null)
+    const [isFullscreen, setIsFullscreen] = useState(false)
     const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
     const [pageNumber, setPageNumber] = useState(1)
     const [error, setError] = useState("")
+
+    const toggleFullscreen = async () => {
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen()
+            } else {
+                await viewerRef.current?.requestFullscreen()
+            }
+        } catch (error) {
+            console.error("全画面表示の切り替えに失敗しました", error)
+        }
+    }
+    useEffect(() => {
+        const handleFullscreenChange = () => {
+            setIsFullscreen(
+                document.fullscreenElement === viewerRef.current &&
+                viewerRef.current !== null
+            )
+        }
+
+        document.addEventListener(
+            "fullscreenchange",
+            handleFullscreenChange
+        )
+
+        return () => {
+            document.removeEventListener(
+                "fullscreenchange",
+                handleFullscreenChange
+            )
+        }
+    }, [])
+
 
     useEffect(() => {
         let cancelled = false
@@ -102,7 +136,15 @@ export function PdfViewer({ file }: PdfViewerProps) {
     }
 
     return (
-        <div className="w-full">
+
+        <div
+            ref={viewerRef}
+            className={
+                isFullscreen
+                    ? "flex h-screen w-full flex-col bg-black p-2 text-white"
+                    : "w-full"
+            }
+        >
 
             {!pdf && (
                 <p className="p-10 text-center text-neutral-500">
@@ -110,10 +152,19 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 </p>
             )}
 
-            <div className="flex justify-center rounded-xl bg-neutral-100 p-4">
+
+            <div className={
+                isFullscreen
+                    ? "flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+                    : "flex justify-center rounded-xl bg-neutral-100 p-4"
+            }>
                 <canvas
                     ref={canvasRef}
-                    className="block h-auto max-w-full shadow-sm"
+                    className={
+                        isFullscreen
+                            ? "block max-h-full max-w-full object-contain"
+                            : "block h-auto max-w-full shadow-sm"
+                    }
                 />
             </div>
 
@@ -142,6 +193,17 @@ export function PdfViewer({ file }: PdfViewerProps) {
                     >
                         <ChevronRight />
                     </Button>
+
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={isFullscreen ? "全画面表示を終了" : "全画面表示"}
+                        onClick={toggleFullscreen}
+                    >
+                        {isFullscreen ? <Minimize /> : <Maximize />}
+                    </Button>
+
+
                 </div>
             )}
 
