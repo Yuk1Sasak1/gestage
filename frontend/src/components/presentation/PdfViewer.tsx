@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useCallback } from "react"
 import { ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
     const [pageNumber, setPageNumber] = useState(1)
     const [error, setError] = useState("")
 
-    const toggleFullscreen = async () => {
+    const toggleFullscreen = useCallback(async () => {
         try {
             if (document.fullscreenElement) {
                 await document.exitFullscreen()
@@ -27,7 +27,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
         } catch (error) {
             console.error("全画面表示の切り替えに失敗しました", error)
         }
-    }
+    }, [])
     useEffect(() => {
         const handleFullscreenChange = () => {
             setIsFullscreen(
@@ -35,6 +35,8 @@ export function PdfViewer({ file }: PdfViewerProps) {
                 viewerRef.current !== null
             )
         }
+
+
 
         document.addEventListener(
             "fullscreenchange",
@@ -126,6 +128,72 @@ export function PdfViewer({ file }: PdfViewerProps) {
             renderTask?.cancel()
         }
     }, [pdf, pageNumber])
+
+    useEffect(() => {
+        if (!pdf) return
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            const target = e.target
+
+            if (
+                target instanceof HTMLElement &&
+                (target.closest("input, textarea, select") ||
+                    target.isContentEditable)
+            ) {
+                return
+            }
+
+            if (e.ctrlKey || e.altKey || e.metaKey) return
+
+            if (
+                e.code === "Space" &&
+                target instanceof HTMLElement &&
+                target.closest("button, a")
+            ) {
+                return
+            }
+
+            switch (e.key) {
+                case "ArrowRight":
+                case " ":
+                    e.preventDefault()
+                    setPageNumber((prev) =>
+                        Math.min(prev + 1, pdf.numPages)
+                    )
+                    break
+
+                case "ArrowLeft":
+                    e.preventDefault()
+                    setPageNumber((prev) =>
+                        Math.max(prev - 1, 1)
+                    )
+                    break
+
+                case "Home":
+                    e.preventDefault()
+                    setPageNumber(1)
+                    break
+
+                case "End":
+                    e.preventDefault()
+                    setPageNumber(pdf.numPages)
+                    break
+
+                case "f":
+                case "F":
+                    if (e.repeat) return
+                    e.preventDefault()
+                    void toggleFullscreen()
+                    break
+            }
+        }
+
+        window.addEventListener("keydown", handleKeyDown)
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown)
+        }
+    }, [pdf, toggleFullscreen])
 
     if (error) {
         return (
