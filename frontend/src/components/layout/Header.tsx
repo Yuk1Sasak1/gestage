@@ -1,26 +1,71 @@
 
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { useNavigate } from "react-router-dom"
+import { useAuth } from "@/hooks/useAuth"
+import { supabase } from "@/lib/supabase"
 
 export function Header() {
+    const { user, loading } = useAuth()
     const navigate = useNavigate()
+
+    const handleLogout = async () => {
+        const { error } = await supabase.auth.signOut()
+
+        if (error) {
+            console.error(error)
+            window.alert("ログアウトに失敗しました。")
+            return
+        }
+
+        navigate("/")
+    }
+
     return (
-        <header className="border-b bg-white">
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-
-                <a href="/" className="text-2xl font-bold tracking-tight">
+        <header className="border-b bg-white text-black">
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+                <Link
+                    to="/"
+                    className="text-2xl font-bold tracking-tight"
+                >
                     gestage.
-                </a>
+                </Link>
 
-                <nav className="flex items-center gap-3">
-                    <Button variant="ghost" onClick={() => navigate("/login")}>
-                        ログイン
-                    </Button>
-                    <Button onClick={() => navigate("/register")}>
-                        新規登録
-                    </Button>
-                </nav>
+                {!loading && (
+                    <div className="flex items-center gap-3">
+                        {user ? (
+                            <>
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => navigate("/library")}
+                                >
+                                    マイ資料
+                                </Button>
 
+                                <Button
+                                    variant="outline"
+                                    onClick={() => void handleLogout()}
+                                >
+                                    ログアウト
+                                </Button>
+                            </>
+                        ) : (
+                            <>
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => navigate("/login")}
+                                >
+                                    ログイン
+                                </Button>
+
+                                <Button
+                                    onClick={() => navigate("/register")}
+                                >
+                                    新規登録
+                                </Button>
+                            </>
+                        )}
+                    </div>
+                )}
             </div>
         </header>
     )

@@ -1,32 +1,55 @@
 
+import { useState } from "react"
+import type { FormEvent } from "react"
 import { Link } from "react-router-dom"
-import { ArrowLeft, KeyRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { supabase } from "@/lib/supabase"
 
 export function ForgotPasswordPage() {
+    const [email, setEmail] = useState("")
+    const [loading, setLoading] = useState(false)
+    const [sent, setSent] = useState(false)
+    const [error, setError] = useState("")
+
+    const handleSubmit = async (e: FormEvent) => {
+        e.preventDefault()
+
+        setLoading(true)
+        setError("")
+
+        try {
+            const { error } =
+                await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: `${window.location.origin}/reset-password`,
+                })
+
+            if (error) throw error
+
+            setSent(true)
+        } catch (error) {
+            console.error(error)
+            setError("メールを送信できませんでした。")
+        } finally {
+            setLoading(false)
+        }
+    }
+
     return (
-        <main className="flex-1 flex flex-col items-center justify-center bg-white px-6 py-16 text-black">
+        <main className="flex flex-1 items-center justify-center bg-white px-6 py-16 text-black">
             <div className="w-full max-w-sm">
+                <h1 className="text-3xl font-bold">
+                    パスワード再設定
+                </h1>
 
-                <div className="flex flex-col items-center text-center">
-                    <div className="flex size-16 items-center justify-center rounded-2xl bg-neutral-100">
-                        <KeyRound className="size-8" />
-                    </div>
-
-                    <h1 className="mt-6 text-3xl font-bold tracking-tight">
-                        パスワードを再設定
-                    </h1>
-
-                    <p className="mt-3 text-sm text-neutral-500">
-                        登録したメールアドレスに再設定用のリンクを送信します。
+                {sent ? (
+                    <p className="mt-6 rounded-lg border p-4 text-sm">
+                        登録済みのメールアドレスであれば、再設定用のメールが届きます。
                     </p>
-                </div>
-
-                <form
-                    className="mt-8 space-y-5"
-                    onSubmit={(e) => e.preventDefault()}
-                >
-                    <div>
+                ) : (
+                    <form
+                        onSubmit={handleSubmit}
+                        className="mt-8 space-y-4"
+                    >
                         <label htmlFor="email" className="text-sm font-medium">
                             メールアドレス
                         </label>
@@ -35,30 +58,34 @@ export function ForgotPasswordPage() {
                             id="email"
                             type="email"
                             autoComplete="email"
-                            placeholder="name@example.com"
                             required
-                            className="mt-2 h-11 w-full rounded-lg border px-3 text-sm outline-none focus:ring-2 focus:ring-neutral-300"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full rounded-lg border p-3 text-sm"
                         />
-                    </div>
 
-                    <Button
-                        type="submit"
-                        size="lg"
-                        className="w-full"
-                        disabled
-                    >
-                        再設定リンクを送信
-                    </Button>
-                </form>
+                        {error && (
+                            <p role="alert" className="text-sm text-red-600">
+                                {error}
+                            </p>
+                        )}
+
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={loading || !email}
+                        >
+                            {loading ? "送信中..." : "再設定メールを送信"}
+                        </Button>
+                    </form>
+                )}
 
                 <Link
                     to="/login"
-                    className="mt-8 flex items-center justify-center gap-2 text-sm text-neutral-500 hover:text-black"
+                    className="mt-6 block text-center text-sm underline"
                 >
-                    <ArrowLeft className="size-4" />
                     ログイン画面に戻る
                 </Link>
-
             </div>
         </main>
     )
