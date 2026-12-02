@@ -1,4 +1,4 @@
-
+import type { SavedEffects } from "@/lib/presentations"
 import {
     useCallback,
     useEffect,
@@ -57,7 +57,8 @@ const REACTION_COOLDOWN = 2500
 
 export function useVoiceEffects(
     pdf: PDFDocumentProxy | null,
-    pageNumber: number
+    pageNumber: number,
+    initialEffects: SavedEffects = {}
 ) {
     const [enabled, setEnabled] = useState(false)
     const [status, setStatus] = useState("停止中")
@@ -74,6 +75,7 @@ export function useVoiceEffects(
 
     const timerRef = useRef<number | undefined>(undefined)
     const lastTriggerRef = useRef<Record<string, number>>({})
+    const [savedEffects] = useState(initialEffects)
     const currentPage = pages[pageNumber]
 
     const rulesRef = useRef<EffectRule[]>([])
@@ -99,7 +101,7 @@ export function useVoiceEffects(
                         ...previous,
                         [pageNumber]: {
                             regions,
-                            rules: createDefaultRules(regions),
+                            rules: savedEffects[pageNumber] ?? createDefaultRules(regions),
                         },
                     }
                 })
@@ -113,7 +115,7 @@ export function useVoiceEffects(
         return () => {
             cancelled = true
         }
-    }, [pdf, pageNumber, currentPage])
+    }, [pdf, pageNumber, currentPage, savedEffects])
 
     // 現在のページと演出設定を同期
     useEffect(() => {
@@ -306,7 +308,16 @@ export function useVoiceEffects(
         }
     }
 
+    const allEffects: SavedEffects = {
+        ...savedEffects,
+    }
+
+    for (const [page, value] of Object.entries(pages)) {
+        allEffects[Number(page)] = value.rules
+    }
+
     return {
+        allEffects,
         enabled,
         status,
         transcript,

@@ -7,6 +7,16 @@ import {
     Video,
     VideoOff,
 } from "lucide-react"
+
+import { Save } from "lucide-react"
+import {
+    savePresentation,
+    updateEffects,
+} from "@/lib/presentations"
+
+import type {
+    Presentation,
+} from "@/lib/presentations"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 
 import { Button } from "@/components/ui/button"
@@ -21,9 +31,15 @@ import {
 
 type PdfViewerProps = {
     file: File
+    presentation?: Presentation
 }
 
-export function PdfViewer({ file }: PdfViewerProps) {
+export function PdfViewer({
+    file,
+    presentation,
+}: PdfViewerProps) {
+
+
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const viewerRef = useRef<HTMLDivElement>(null)
 
@@ -34,7 +50,49 @@ export function PdfViewer({ file }: PdfViewerProps) {
     const [gestureEnabled, setGestureEnabled] = useState(false)
     const [aspectRatio, setAspectRatio] = useState(16 / 9)
     const [showVoiceSettings, setShowVoiceSettings] = useState(false)
-    const voice = useVoiceEffects(pdf, pageNumber)
+    const voice = useVoiceEffects(
+        pdf,
+        pageNumber,
+        presentation?.effects
+    )
+
+    const [savedId, setSavedId] = useState(
+        presentation?.id ?? null
+    )
+
+    const [saving, setSaving] = useState(false)
+    const [saveMessage, setSaveMessage] = useState("")
+
+    const handleSave = async () => {
+        if (saving) return
+
+        setSaving(true)
+        setSaveMessage("")
+
+        try {
+            if (savedId) {
+                await updateEffects(
+                    savedId,
+                    voice.allEffects
+                )
+            } else {
+                const saved = await savePresentation(
+                    file,
+                    voice.allEffects
+                )
+
+                setSavedId(saved.id)
+            }
+
+            setSaveMessage("保存しました")
+        } catch (error) {
+            console.error(error)
+            setSaveMessage("保存に失敗しました")
+        } finally {
+            setSaving(false)
+        }
+    }
+
 
     // ページ切り替え
     const nextPage = useCallback(() => {
@@ -445,6 +503,22 @@ export function PdfViewer({ file }: PdfViewerProps) {
                         </Button>
                     )}
 
+                    {!isFullscreen && (
+                        <>
+                            <Button
+                                variant="outline"
+                                disabled={saving}
+                                onClick={handleSave}
+                            >
+                                <Save className="size-4" />
+                                {saving ? "保存中..." : "保存"}
+                            </Button>
+
+                            <span role="status" className="text-xs">
+                                {saveMessage}
+                            </span>
+                        </>
+                    )}
 
                 </div>
             )}
