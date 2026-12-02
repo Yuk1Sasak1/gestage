@@ -17,7 +17,7 @@ export function ProtectedRoute({
         )
     }
 
-    if (!user) {
+    if (!user || user.is_anonymous) {
         return <Navigate to="/login" replace />
     }
 
