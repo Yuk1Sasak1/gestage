@@ -1,157 +1,197 @@
 
 import { useState } from "react"
-import { Link } from "react-router-dom"
-import { ArrowLeft, Eye, EyeOff } from "lucide-react"
+import type { FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
+import { supabase } from "@/lib/supabase"
 
 export function RegisterPage() {
+    const navigate = useNavigate()
+
+    const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
-    const [showPassword, setShowPassword] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("")
+    const [success, setSuccess] = useState(false)
 
-    const isPasswordValid = password.length >= 8
-    const isPasswordMatch = password === confirmPassword
+    const handleRegister = async (e: FormEvent) => {
+        e.preventDefault()
+        setError("")
+
+        if (password.length < 8) {
+            setError("パスワードは8文字以上にしてください。")
+            return
+        }
+
+        if (password !== confirmPassword) {
+            setError("パスワードが一致しません。")
+            return
+        }
+
+        setLoading(true)
+
+        try {
+            const { data, error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo: `${window.location.origin}/library`,
+                },
+            })
+
+            if (error) throw error
+
+            if (data.session) {
+                navigate("/present")
+            } else {
+                setSuccess(true)
+            }
+        } catch (error) {
+            console.error(error)
+            setError("登録に失敗しました。入力内容を確認してください。")
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleGoogle = async () => {
+        setLoading(true)
+        setError("")
+
+        try {
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: `${window.location.origin}/library`,
+                },
+            })
+
+            if (error) throw error
+        } catch (error) {
+            console.error(error)
+            setError("Google認証に失敗しました。")
+            setLoading(false)
+        }
+    }
 
     return (
-        <main className="flex-1 flex flex-col items-center justify-center bg-white px-6 py-16 text-black">
-
+        <main className="flex flex-1 items-center justify-center bg-white px-6 py-16 text-black">
             <div className="w-full max-w-sm">
+                <h1 className="text-3xl font-bold tracking-tight">
+                    新規登録
+                </h1>
 
-                <div className="text-center">
-                    <h1 className="text-3xl font-bold tracking-tight">
-                        アカウントを作成
-                    </h1>
+                <p className="mt-2 text-sm text-neutral-500">
+                    GESTAGEを始めましょう。
+                </p>
 
-                    <p className="mt-3 text-sm text-neutral-500">
-                        新しいプレゼン体験を始めましょう。
-                    </p>
-                </div>
-
-                <Button
-                    variant="outline"
-                    size="lg"
-                    className="mt-8 w-full"
-                    disabled
-                >
-                    Googleで登録
-                </Button>
-
-                <div className="my-6 flex items-center gap-4">
-                    <div className="h-px flex-1 bg-neutral-200" />
-                    <span className="text-xs text-neutral-500">
-                        または
-                    </span>
-                    <div className="h-px flex-1 bg-neutral-200" />
-                </div>
-
-                <form
-                    className="space-y-5"
-                    onSubmit={(e) => e.preventDefault()}
-                >
-                    <div>
-                        <label htmlFor="email" className="text-sm font-medium">
-                            メールアドレス
-                        </label>
-
-                        <input
-                            id="email"
-                            type="email"
-                            autoComplete="email"
-                            placeholder="name@example.com"
-                            required
-                            className="mt-2 h-11 w-full rounded-lg border px-3 text-sm outline-none focus:ring-2 focus:ring-neutral-300"
-                        />
+                {success ? (
+                    <div className="mt-8 rounded-xl border bg-neutral-50 p-5">
+                        <h2 className="font-semibold">
+                            メールをご確認ください
+                        </h2>
+                        <p className="mt-2 text-sm text-neutral-500">
+                            確認メールに記載されたリンクから登録を完了してください。
+                        </p>
+                        <Link to="/login" className="mt-4 block text-sm underline">
+                            ログイン画面に戻る
+                        </Link>
                     </div>
+                ) : (
+                    <>
+                        <Button
+                            variant="outline"
+                            className="mt-8 w-full"
+                            disabled={loading}
+                            onClick={handleGoogle}
+                        >
+                            Googleで登録
+                        </Button>
 
-                    <div>
-                        <label htmlFor="password" className="text-sm font-medium">
-                            パスワード
-                        </label>
-
-                        <div className="relative mt-2">
-                            <input
-                                id="password"
-                                type={showPassword ? "text" : "password"}
-                                autoComplete="new-password"
-                                placeholder="8文字以上のパスワード"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                minLength={8}
-                                className="h-11 w-full rounded-lg border pl-3 pr-12 text-sm outline-none focus:ring-2 focus:ring-neutral-300"
-                            />
-
-                            <button
-                                type="button"
-                                aria-label={showPassword ? "パスワードを隠す" : "パスワードを表示"}
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500"
-                            >
-                                {showPassword ? (
-                                    <EyeOff className="size-4" />
-                                ) : (
-                                    <Eye className="size-4" />
-                                )}
-                            </button>
+                        <div className="my-6 text-center text-xs text-neutral-400">
+                            または
                         </div>
 
-                        {password.length > 0 && !isPasswordValid && (
-                            <p className="mt-2 text-xs text-red-500">
-                                パスワードは8文字以上にしてください。
-                            </p>
-                        )}
-                    </div>
+                        <form onSubmit={handleRegister} className="space-y-4">
+                            <div>
+                                <label htmlFor="email" className="text-sm font-medium">
+                                    メールアドレス
+                                </label>
+                                <input
+                                    id="email"
+                                    type="email"
+                                    autoComplete="email"
+                                    required
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="mt-2 w-full rounded-lg border px-3 py-2.5 text-sm"
+                                />
+                            </div>
 
-                    <div>
-                        <label htmlFor="confirm-password" className="text-sm font-medium">
-                            パスワード（確認）
-                        </label>
+                            <div>
+                                <label htmlFor="password" className="text-sm font-medium">
+                                    パスワード
+                                </label>
+                                <input
+                                    id="password"
+                                    type="password"
+                                    autoComplete="new-password"
+                                    minLength={8}
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="mt-2 w-full rounded-lg border px-3 py-2.5 text-sm"
+                                />
+                                <p className="mt-1 text-xs text-neutral-400">
+                                    8文字以上
+                                </p>
+                            </div>
 
-                        <input
-                            id="confirm-password"
-                            type={showPassword ? "text" : "password"}
-                            autoComplete="new-password"
-                            placeholder="パスワードを再入力"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            required
-                            className="mt-2 h-11 w-full rounded-lg border px-3 text-sm outline-none focus:ring-2 focus:ring-neutral-300"
-                        />
+                            <div>
+                                <label htmlFor="confirm-password" className="text-sm font-medium">
+                                    パスワード（確認）
+                                </label>
+                                <input
+                                    id="confirm-password"
+                                    type="password"
+                                    autoComplete="new-password"
+                                    required
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    className="mt-2 w-full rounded-lg border px-3 py-2.5 text-sm"
+                                />
+                            </div>
 
-                        {confirmPassword.length > 0 && !isPasswordMatch && (
-                            <p className="mt-2 text-xs text-red-500">
-                                パスワードが一致していません。
-                            </p>
-                        )}
-                    </div>
+                            {error && (
+                                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                    {error}
+                                </p>
+                            )}
 
-                    <Button
-                        type="submit"
-                        size="lg"
-                        className="w-full"
-                        disabled
-                    >
-                        アカウントを作成
-                    </Button>
-                </form>
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={
+                                    loading ||
+                                    !email ||
+                                    password.length < 8 ||
+                                    password !== confirmPassword
+                                }
+                            >
+                                {loading ? "登録中..." : "アカウントを作成"}
+                            </Button>
+                        </form>
+                    </>
+                )}
 
                 <p className="mt-6 text-center text-sm text-neutral-500">
-                    すでにアカウントをお持ちの方は{" "}
-                    <Link to="/login" className="font-medium text-black underline">
+                    アカウントをお持ちの方は{" "}
+                    <Link to="/login" className="font-medium text-black hover:underline">
                         ログイン
                     </Link>
                 </p>
-
-                <Link
-                    to="/"
-                    className="mt-8 flex items-center justify-center gap-2 text-sm text-neutral-500 hover:text-black"
-                >
-                    <ArrowLeft className="size-4" />
-                    ホームに戻る
-                </Link>
-
             </div>
-
         </main>
     )
 }
