@@ -58,7 +58,9 @@ export function useSession(
         if (!sessionId) return
 
         const channel = supabase
-            .channel(`session:${sessionId}:${crypto.randomUUID()}`)
+            .channel(
+                `session:${sessionId}:${Math.random().toString(36).slice(2)}`
+            )
             .on(
                 "postgres_changes",
                 {

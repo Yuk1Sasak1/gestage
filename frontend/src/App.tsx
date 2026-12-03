@@ -11,6 +11,7 @@ import { LibraryPage } from "@/pages/LibraryPage"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { SavedPresentationPage } from "@/pages/SavedPresentationPage"
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage"
+import { AudiencePage } from "@/pages/AudiencePage"
 
 function App() {
   return (
@@ -41,6 +42,10 @@ function App() {
         />
 
         <Route path="/join" element={<JoinPage />} />
+        <Route
+          path="/audience/:id"
+          element={<AudiencePage />}
+        />
 
         <Route path="/login" element={<LoginPage />} />
 
