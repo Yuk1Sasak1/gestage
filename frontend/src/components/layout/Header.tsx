@@ -32,7 +32,7 @@ export function Header() {
 
                 {!loading && (
                     <div className="flex items-center gap-3">
-                        {user ? (
+                        {user && !user.is_anonymous ? (
                             <>
                                 <Button
                                     variant="ghost"

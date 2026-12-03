@@ -24,6 +24,7 @@ import { pdfjs } from "@/lib/pdf"
 import { useGesture } from "@/hooks/useGesture"
 import { Mic, MicOff, Settings } from "lucide-react"
 import { useVoiceEffects } from "@/hooks/useVoiceEffects"
+import { HostSessionPanel } from "@/components/presentation/HostSessionPanel"
 import {
     VoiceEffectsPanel,
     VoiceEffectOverlay,
@@ -522,6 +523,17 @@ export function PdfViewer({
 
                 </div>
             )}
+
+            {pdf && (
+                <div className={isFullscreen ? "hidden" : ""}>
+                    <HostSessionPanel
+                        pdf={pdf}
+                        presentationId={savedId}
+                        pageNumber={pageNumber}
+                    />
+                </div>
+            )}
+
             {showVoiceSettings && !isFullscreen && (
                 <VoiceEffectsPanel
                     rules={voice.rules}
