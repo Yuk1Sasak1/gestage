@@ -107,12 +107,14 @@ export function PdfViewer({
 
     // ページ切り替え
     const nextPage = useCallback(() => {
+        if (viewerRef.current?.querySelector("[data-session-dialog]")) return
         setPageNumber((prev) =>
             Math.min(prev + 1, pdf?.numPages ?? 1)
         )
     }, [pdf])
 
     const previousPage = useCallback(() => {
+        if (viewerRef.current?.querySelector("[data-session-dialog]")) return
         setPageNumber((prev) => Math.max(prev - 1, 1))
     }, [])
 
@@ -133,6 +135,23 @@ export function PdfViewer({
             }
         } catch (error) {
             console.error("全画面表示の切り替えに失敗しました", error)
+        }
+    }, [])
+
+    const enterPresentation = useCallback(() => {
+        setPanel(null)
+        if (document.fullscreenElement !== viewerRef.current) {
+            void viewerRef.current?.requestFullscreen().catch(error => {
+                console.error("全画面表示に失敗しました", error)
+                setPanel("invite")
+            })
+        }
+    }, [])
+
+    const finishPresentation = useCallback(() => {
+        setPanel(null)
+        if (document.fullscreenElement === viewerRef.current) {
+            void document.exitFullscreen().catch(console.error)
         }
     }, [])
 
@@ -255,6 +274,7 @@ export function PdfViewer({
         if (!pdf) return
 
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (viewerRef.current?.querySelector("[data-session-dialog]")) return
             const target = e.target
 
             if (
@@ -453,13 +473,27 @@ export function PdfViewer({
                     </div>
                 </div>
             )}
-            {/* セッション状態を維持するため、パネルを閉じてもアンマウントしない */}
+            {/* パネルを閉じてもセッションをアンマウントしない。QRと終了画面は親のhiddenの外に置く。 */}
             {pdf && (
-                <div className={isFullscreen || panel !== "invite" ? "hidden" : "border-t border-neutral-200 p-4"}>
-                    <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">聴講者の招待</h2><button type="button" aria-label="招待パネルを閉じる" onClick={() => setPanel(null)}><X className="size-4" /></button></div>
-                    {!savedId && <div className="mb-3 flex flex-wrap items-center gap-3"><p className="text-xs text-neutral-600">招待する前に資料を保存してください。</p><Button size="sm" disabled={saving} onClick={handleSave}>{saving ? "保存中…" : "資料を保存"}</Button></div>}
-                    <HostSessionPanel pdf={pdf} presentationId={savedId} pageNumber={pageNumber} />
-                </div>
+                <>
+                    {!isFullscreen && panel === "invite" && (
+                        <div className="border-t border-neutral-200 px-4 pt-4">
+                            <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">聴講者の招待</h2><button type="button" aria-label="招待パネルを閉じる" onClick={() => setPanel(null)}><X className="size-4" /></button></div>
+                            {!savedId && <div className="mb-3 flex flex-wrap items-center gap-3"><p className="text-xs text-neutral-600">招待する前に資料を保存してください。</p><Button size="sm" disabled={saving} onClick={handleSave}>{saving ? "保存中…" : "資料を保存"}</Button></div>}
+                        </div>
+                    )}
+                    <HostSessionPanel
+                        pdf={pdf}
+                        presentationId={savedId}
+                        pageNumber={pageNumber}
+                        showPanel={panel === "invite"}
+                        isFullscreen={isFullscreen}
+                        onClosePanel={() => setPanel(null)}
+                        onPresent={enterPresentation}
+                        onToggleFullscreen={() => void toggleFullscreen()}
+                        onEnd={finishPresentation}
+                    />
+                </>
             )}
         </div>
     )
