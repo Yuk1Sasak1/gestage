@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+﻿import { useEffect, useRef, useState } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import {
     Users,
@@ -324,18 +324,58 @@ export function HostSessionPanel({
 
             {/* 全画面でも同じセッションを維持し、QR再表示と終了を可能にする。 */}
             {isFullscreen && current?.status === "live" && !showQR && !showEnd && (
-                <div className="absolute right-3 top-3 z-30 flex items-center gap-2 rounded-xl bg-neutral-900/90 p-2 text-white shadow-sm">
-                    <span className="flex items-center gap-1.5 px-2 text-xs tabular-nums" aria-label={`${stats.participants}人が参加中`}>
-                        <Users className="size-4" strokeWidth={1.7} />
-                        {stats.participants}
-                    </span>
-                    <button type="button" title="QRコードを再表示" aria-label="QRコードを再表示"
-                        className="rounded-lg p-2 hover:bg-white/15" onClick={() => setShowQR(true)}>
-                        <QrCode className="size-4" strokeWidth={1.7} />
-                    </button>
-                    <button type="button" title="発表終了" aria-label="発表終了"
-                        className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs hover:bg-white/15" disabled={busy} onClick={() => setShowEnd(true)}>
-                        <Square className="size-4" strokeWidth={1.7} />発表終了
+                <div className="absolute right-4 top-4 z-30 flex items-center gap-2 text-white">
+                    <div className="flex h-11 items-center gap-4 rounded-full bg-neutral-900/90 px-4 shadow-sm">
+
+                        <span className="flex items-center gap-2 text-base tabular-nums" title="参加人数">
+                            <Users className="size-[18px] text-neutral-400" strokeWidth={1.7} />
+                            {stats.participants}
+                        </span>
+
+                        <span className="flex items-center gap-2 text-base tabular-nums" title="いいね">
+                            <Heart className="size-[18px] text-neutral-400" strokeWidth={1.7} />
+                            {stats.likes}
+                        </span>
+
+                        <span className="flex items-center gap-2 text-base tabular-nums" title="拍手">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="size-[18px] text-neutral-400"
+                                aria-hidden="true"
+                            >
+                                <path d="m8 13-3-4a1.5 1.5 0 0 1 2.4-1.8l4 4.8-3-6a1.5 1.5 0 0 1 2.7-1.3l3 6-1-5a1.5 1.5 0 0 1 3-.5l1.5 8a6 6 0 0 1-11 4l-3-4a1.5 1.5 0 0 1 2.3-1.9L8 14" />
+                                <path d="m19 3 1 2M22 8l-2 1" />
+                            </svg>
+                            {stats.claps}
+                        </span>
+
+                        <div className="h-5 w-px bg-neutral-700" />
+
+                        <button
+                            type="button"
+                            title="QRコードを再表示"
+                            aria-label="QRコードを再表示"
+                            className="rounded-full p-2 transition-colors hover:bg-white/10"
+                            onClick={() => setShowQR(true)}
+                        >
+                            <QrCode className="size-[18px]" strokeWidth={1.7} />
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        title="発表終了"
+                        disabled={busy}
+                        onClick={() => setShowEnd(true)}
+                        className="flex h-11 items-center gap-2 rounded-full bg-neutral-900/90 px-4 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-700 disabled:opacity-50"
+                    >
+                        <Square className="size-[18px]" strokeWidth={1.7} />
+                        発表終了
                     </button>
                 </div>
             )}
@@ -477,3 +517,5 @@ export function HostSessionPanel({
         </>
     )
 }
+
+
