@@ -419,7 +419,7 @@ export function PdfViewer({
                     </div>
                     <div className="flex items-center justify-center gap-5 border-b border-neutral-200 px-3 pb-5 pt-2 sm:gap-9">
                         {tools.map(({ label, icon: Icon, key }) => (
-                            <button type="button" key={key} disabled={!pdf} aria-pressed={panel === key} onClick={() => togglePanel(key)} className="group flex flex-col items-center gap-2 disabled:opacity-40">
+                            <button type="button" key={key} disabled={!pdf} aria-pressed={panel === key} onClick={() => { if (key === "invite") { setPanel("invite"); if (!savedId) void handleSave() } else { togglePanel(key) } }} className="group flex flex-col items-center gap-2 disabled:opacity-40">
                                 <span className={`flex size-12 items-center justify-center rounded-xl transition-colors ${panel === key ? "bg-neutral-200 ring-1 ring-neutral-300" : "bg-neutral-100 group-hover:bg-neutral-200"}`}><Icon className="size-[22px]" strokeWidth={1.7} /></span>
                                 <span className="text-xs text-neutral-600">{label}</span>
                             </button>
@@ -520,17 +520,13 @@ export function PdfViewer({
             {/* パネルを閉じてもセッションをアンマウントしない。QRと終了画面は親のhiddenの外に置く。 */}
             {pdf && (
                 <>
-                    {!isFullscreen && panel === "invite" && (
-                        <div className="border-t border-neutral-200 px-4 pt-4">
-                            <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">聴講者の招待</h2><button type="button" aria-label="招待パネルを閉じる" onClick={() => setPanel(null)}><X className="size-4" /></button></div>
-                            {!savedId && <div className="mb-3 flex flex-wrap items-center gap-3"><p className="text-xs text-neutral-600">資料の保存完了後に招待できます。</p><Button size="sm" disabled={saving} onClick={handleSave}>{saving ? "保存中…" : "資料を保存"}</Button></div>}
-                        </div>
-                    )}
                     <HostSessionPanel
                         pdf={pdf}
                         presentationId={savedId}
                         pageNumber={pageNumber}
                         showPanel={panel === "invite"}
+                        saveError={!savedId ? saveMessage : ""}
+                        onSave={() => void handleSave()}
                         isFullscreen={isFullscreen}
                         onClosePanel={() => setPanel(null)}
                         onPresent={enterPresentation}
