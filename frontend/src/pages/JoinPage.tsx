@@ -6,7 +6,7 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom"
-import { ArrowLeft } from "lucide-react"
+
 
 import { Button } from "@/components/ui/button"
 import { joinSession } from "@/lib/sessions"
@@ -51,29 +51,17 @@ export function JoinPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center bg-white px-6 py-16 text-black">
+      <div className="w-full max-w-[300px]">
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            発表に参加
+          </h1>
+          <p className="mt-2 text-sm text-neutral-500">
+            6桁の参加コードを入力
+          </p>
+        </div>
 
-      <div className="w-full max-w-sm">
-
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm text-neutral-500"
-        >
-          <ArrowLeft className="size-4" />
-          ホームに戻る
-        </Link>
-
-        <h1 className="mt-8 text-3xl font-bold tracking-tight">
-          発表に参加
-        </h1>
-
-        <p className="mt-3 text-sm text-neutral-500">
-          発表者から共有された6桁のコードを入力してください。
-        </p>
-
-        <form
-          onSubmit={handleJoin}
-          className="mt-8 space-y-5"
-        >
+        <form onSubmit={handleJoin} className="space-y-3">
           <input
             type="text"
             inputMode="numeric"
@@ -82,12 +70,10 @@ export function JoinPage() {
             maxLength={6}
             value={code}
             onChange={(e) =>
-              setCode(
-                e.target.value.replace(/\D/g, "")
-              )
+              setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
             }
             placeholder="000000"
-            className="w-full rounded-xl border p-4 text-center text-3xl font-bold tracking-[0.3em] outline-none focus:border-black"
+            className="h-16 w-full rounded-lg bg-neutral-100 px-4 text-center text-2xl font-semibold tabular-nums tracking-[0.3em] outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-400"
           />
 
           {error && (
@@ -98,18 +84,19 @@ export function JoinPage() {
 
           <Button
             type="submit"
-            className="h-12 w-full"
+            className="h-12 w-full rounded-lg bg-black text-white hover:bg-neutral-800"
             disabled={loading || code.length !== 6}
           >
-            {loading ? "参加中..." : "発表に参加する"}
+            {loading ? "参加中..." : "参加する"}
           </Button>
-
         </form>
 
-        <p className="mt-6 text-center text-xs text-neutral-400">
-          アカウント登録は不要です。
-        </p>
-
+        <Link
+          to="/"
+          className="mt-6 block text-center text-xs text-neutral-500 hover:underline"
+        >
+          ホームに戻る
+        </Link>
       </div>
     </main>
   )
