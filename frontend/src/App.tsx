@@ -1,17 +1,19 @@
+import { lazy, Suspense } from "react"
 import { Routes, Route } from "react-router-dom"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { HomePage } from "@/pages/HomePage"
-import { PresentPage } from "@/pages/PresentPage"
-import { JoinPage } from "@/pages/JoinPage"
-import { LoginPage } from "@/pages/LoginPage"
-import { RegisterPage } from "@/pages/RegisterPage"
-import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage"
-import { LibraryPage } from "@/pages/LibraryPage"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
-import { SavedPresentationPage } from "@/pages/SavedPresentationPage"
-import { ResetPasswordPage } from "@/pages/ResetPasswordPage"
-import { AudiencePage } from "@/pages/AudiencePage"
+
+const PresentPage = lazy(() => import("@/pages/PresentPage").then(module => ({ default: module.PresentPage })))
+const JoinPage = lazy(() => import("@/pages/JoinPage").then(module => ({ default: module.JoinPage })))
+const LoginPage = lazy(() => import("@/pages/LoginPage").then(module => ({ default: module.LoginPage })))
+const RegisterPage = lazy(() => import("@/pages/RegisterPage").then(module => ({ default: module.RegisterPage })))
+const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage").then(module => ({ default: module.ForgotPasswordPage })))
+const LibraryPage = lazy(() => import("@/pages/LibraryPage").then(module => ({ default: module.LibraryPage })))
+const SavedPresentationPage = lazy(() => import("@/pages/SavedPresentationPage").then(module => ({ default: module.SavedPresentationPage })))
+const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage").then(module => ({ default: module.ResetPasswordPage })))
+const AudiencePage = lazy(() => import("@/pages/AudiencePage").then(module => ({ default: module.AudiencePage })))
 
 function App() {
   return (
@@ -20,6 +22,7 @@ function App() {
 
 
 
+      <Suspense fallback={<main role="status" className="flex-1 p-10 text-center text-neutral-500">読み込み中...</main>}>
       <Routes>
         <Route path="/" element={<HomePage />} />
 
@@ -70,6 +73,7 @@ function App() {
           }
         />
       </Routes>
+      </Suspense>
 
 
 
