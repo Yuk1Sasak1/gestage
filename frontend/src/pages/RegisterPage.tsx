@@ -1,4 +1,4 @@
-
+import { AuthLayout, AuthInput, GoogleLogo } from "@/components/auth/AuthLayout"
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
@@ -76,122 +76,22 @@ export function RegisterPage() {
     }
 
     return (
-        <main className="flex flex-1 items-center justify-center bg-white px-6 py-16 text-black">
-            <div className="w-full max-w-sm">
-                <h1 className="text-3xl font-bold tracking-tight">
-                    新規登録
-                </h1>
-
-                <p className="mt-2 text-sm text-neutral-500">
-                    GESTAGEを始めましょう。
-                </p>
-
-                {success ? (
-                    <div className="mt-8 rounded-xl border bg-neutral-50 p-5">
-                        <h2 className="font-semibold">
-                            メールをご確認ください
-                        </h2>
-                        <p className="mt-2 text-sm text-neutral-500">
-                            確認メールに記載されたリンクから登録を完了してください。
-                        </p>
-                        <Link to="/login" className="mt-4 block text-sm underline">
-                            ログイン画面に戻る
-                        </Link>
-                    </div>
-                ) : (
-                    <>
-                        <Button
-                            variant="outline"
-                            className="mt-8 w-full"
-                            disabled={loading}
-                            onClick={handleGoogle}
-                        >
-                            Googleで登録
-                        </Button>
-
-                        <div className="my-6 text-center text-xs text-neutral-400">
-                            または
-                        </div>
-
-                        <form onSubmit={handleRegister} className="space-y-4">
-                            <div>
-                                <label htmlFor="email" className="text-sm font-medium">
-                                    メールアドレス
-                                </label>
-                                <input
-                                    id="email"
-                                    type="email"
-                                    autoComplete="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="mt-2 w-full rounded-lg border px-3 py-2.5 text-sm"
-                                />
-                            </div>
-
-                            <div>
-                                <label htmlFor="password" className="text-sm font-medium">
-                                    パスワード
-                                </label>
-                                <input
-                                    id="password"
-                                    type="password"
-                                    autoComplete="new-password"
-                                    minLength={8}
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="mt-2 w-full rounded-lg border px-3 py-2.5 text-sm"
-                                />
-                                <p className="mt-1 text-xs text-neutral-400">
-                                    8文字以上
-                                </p>
-                            </div>
-
-                            <div>
-                                <label htmlFor="confirm-password" className="text-sm font-medium">
-                                    パスワード（確認）
-                                </label>
-                                <input
-                                    id="confirm-password"
-                                    type="password"
-                                    autoComplete="new-password"
-                                    required
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="mt-2 w-full rounded-lg border px-3 py-2.5 text-sm"
-                                />
-                            </div>
-
-                            {error && (
-                                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                                    {error}
-                                </p>
-                            )}
-
-                            <Button
-                                type="submit"
-                                className="w-full"
-                                disabled={
-                                    loading ||
-                                    !email ||
-                                    password.length < 8 ||
-                                    password !== confirmPassword
-                                }
-                            >
-                                {loading ? "登録中..." : "アカウントを作成"}
-                            </Button>
-                        </form>
-                    </>
-                )}
-
-                <p className="mt-6 text-center text-sm text-neutral-500">
-                    アカウントをお持ちの方は{" "}
-                    <Link to="/login" className="font-medium text-black hover:underline">
-                        ログイン
-                    </Link>
-                </p>
-            </div>
-        </main>
+        <AuthLayout>
+            {success ? <div className="space-y-3 text-center text-sm">
+                <h2 className="font-semibold">メールをご確認ください</h2>
+                <p role="status" className="text-neutral-600">確認メールに記載されたリンクから登録を完了してください。</p>
+                <Link to="/login" className="text-xs text-neutral-600 hover:underline">ログイン画面に戻る</Link>
+            </div> : <>
+                <form onSubmit={handleRegister} className="space-y-2">
+                    <AuthInput id="email" label="メールアドレス" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+                    <AuthInput id="password" label="パスワード（8文字以上）" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} />
+                    <AuthInput id="confirm-password" label="パスワード（確認）" type="password" autoComplete="new-password"  required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+                    {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+                    <Button type="submit" className="min-h-12 w-full rounded-md bg-neutral-900 text-white hover:bg-neutral-800" disabled={loading || !email || password.length < 8 || password !== confirmPassword}>{loading ? "登録中..." : "新規登録"}</Button>
+                </form>
+                <Button type="button" variant="outline" className="min-h-12 w-full rounded-md border-neutral-200 bg-white text-black hover:bg-neutral-50" disabled={loading} onClick={handleGoogle}><GoogleLogo />Googleで続ける</Button>
+                <div className="text-center"><Link to="/login" className="text-xs text-neutral-600 hover:underline">ログイン</Link></div>
+            </>}
+        </AuthLayout>
     )
 }
