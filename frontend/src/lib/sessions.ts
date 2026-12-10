@@ -1,5 +1,6 @@
 
 import { supabase } from "@/lib/supabase"
+import { requireJoinedSession } from "@/lib/joinResult"
 import type { PDFDocumentProxy } from "pdfjs-dist"
 
 export type Visibility = "all" | "selected" | "private"
@@ -66,7 +67,7 @@ export async function joinSession(code: string) {
 
     if (error) throw error
 
-    return data as PresentationSession
+    return requireJoinedSession(data as PresentationSession | null)
 }
 
 export async function startSession(id: string) {
