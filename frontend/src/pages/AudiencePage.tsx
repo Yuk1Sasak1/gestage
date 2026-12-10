@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 
@@ -9,6 +8,7 @@ import {
     Bookmark,
     Users,
     ArrowLeft,
+    MoreHorizontal,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -70,7 +70,7 @@ function SlideImage({
     }, [sessionId, page])
 
     return (
-        <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-xl bg-neutral-100">
+        <div className="flex min-h-48 items-center justify-center overflow-hidden bg-neutral-100">
             {error ? (
                 <p className="p-6 text-sm text-neutral-500">
                     {error}
@@ -97,6 +97,7 @@ export function AudiencePage() {
     const [bookmarks, setBookmarks] =
         useState<number[]>([])
 
+    const [menuOpen, setMenuOpen] = useState(false)
     const [busy, setBusy] = useState(false)
     const [actionError, setActionError] = useState("")
 
@@ -252,252 +253,108 @@ export function AudiencePage() {
     }
 
     return (
-        <main className="flex-1 bg-white px-4 py-6 text-black">
-
-            <div className="mx-auto max-w-3xl">
-
-                <Link
-                    to="/join"
-                    className="inline-flex items-center gap-2 text-xs text-neutral-500"
-                >
-                    <ArrowLeft className="size-4" />
-                    参加画面に戻る
-                </Link>
-
-                {/* 発表情報 */}
-                <div className="mt-5 flex items-center justify-between gap-3">
-
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-
-                            <span
-                                className={`size-2 rounded-full ${live
-                                        ? "bg-green-500"
-                                        : "bg-neutral-400"
-                                    }`}
-                            />
-
-                            <p className="text-xs text-neutral-500">
-                                {live
-                                    ? "発表中"
-                                    : ended
-                                        ? "発表終了"
-                                        : "準備中"}
-                            </p>
-
-                        </div>
-
-                        <h1 className="mt-2 truncate text-xl font-bold">
-                            {session.title}
-                        </h1>
-                    </div>
-
-                    {live && (
-                        <div className="flex shrink-0 items-center gap-2 text-sm">
-                            <Users className="size-4" />
-                            {stats.participants}人
-                        </div>
-                    )}
-
-                </div>
-
-                {(error || actionError) && (
-                    <p role="alert" className="mt-4 text-sm text-red-600">
-                        {actionError || error}
-                    </p>
-                )}
-
-                {/* 公開スライド */}
-                {currentPage !== null ? (
-                    <>
-                        <div className="mt-6">
-                            <SlideImage
-                                key={`${id}:${currentPage}:${session.status}`}
-                                sessionId={id}
-                                page={currentPage}
-                            />
-                        </div>
-
-                        {/* ページ操作 */}
-                        <div className="mt-4 flex items-center justify-center gap-5">
-
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                aria-label="前のページ"
-                                disabled={currentIndex <= 0}
-                                onClick={() =>
-                                    setPage(
-                                        allowedPages[currentIndex - 1]
-                                    )
-                                }
-                            >
-                                <ChevronLeft />
-                            </Button>
-
-                            <span className="text-sm tabular-nums">
-                                {currentPage} / {session.total_pages}
-                            </span>
-
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                aria-label="次のページ"
-                                disabled={
-                                    currentIndex >= allowedPages.length - 1
-                                }
-                                onClick={() =>
-                                    setPage(
-                                        allowedPages[currentIndex + 1]
-                                    )
-                                }
-                            >
-                                <ChevronRight />
-                            </Button>
-
-                        </div>
-
-                        {live && (
-                            <div className="mt-4 text-center">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                        setPage(session.current_page)
-                                    }
-                                >
-                                    発表者のページに移動
-                                    ({session.current_page})
-                                </Button>
+        <main className="flex flex-1 flex-col bg-white text-neutral-900">
+            <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 sm:px-6">
+                <header className="relative flex items-center justify-between py-4">
+                    <span className="text-xl font-semibold tracking-tight">gestage.</span>
+                    <button type="button" aria-label="その他" aria-expanded={menuOpen}
+                        onClick={() => setMenuOpen(v => !v)}
+                        className="flex size-11 items-center justify-center rounded-lg hover:bg-neutral-100">
+                        <MoreHorizontal className="size-5" strokeWidth={1.7} />
+                    </button>
+                    {menuOpen && (
+                        <div className="absolute right-0 top-full z-20 w-64 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg">
+                            <div className="flex items-center justify-between gap-2 px-2 py-2">
+                                <h2 className="text-sm font-medium">保存したスライド</h2>
+                                <span className="text-xs text-neutral-500">{visibleBookmarks.length}件</span>
                             </div>
-                        )}
-
-                        {/* リアクション */}
-                        <div className="mt-6 grid grid-cols-3 gap-3">
-
-                            <button
-                                type="button"
-                                disabled={busy || !live}
-                                aria-pressed={page === currentPage && stats.liked}
-                                onClick={() => void handleLike()}
-                                className="flex flex-col items-center gap-2 rounded-xl border p-4 disabled:opacity-50"
-                            >
-                                <Heart
-                                    className={`size-6 ${page === currentPage && stats.liked
-                                            ? "fill-red-500 text-red-500"
-                                            : ""
-                                        }`}
-                                />
-
-                                <span className="font-semibold">
-                                    {page === currentPage ? stats.likes : "—"}
-                                </span>
-
-                                <span className="text-xs text-neutral-500">
-                                    いいね
-                                </span>
-                            </button>
-
-                            <button
-                                type="button"
-                                disabled={busy || !live}
-                                onClick={() => void handleClap()}
-                                className="flex flex-col items-center gap-2 rounded-xl border p-4 disabled:opacity-50"
-                            >
-                                <span className="text-2xl leading-6">
-                                    👏
-                                </span>
-
-                                <span className="font-semibold">
-                                    {page === currentPage ? stats.claps : "—"}
-                                </span>
-
-                                <span className="text-xs text-neutral-500">
-                                    拍手
-                                </span>
-                            </button>
-
-                            <button
-                                type="button"
-                                disabled={busy}
-                                aria-pressed={bookmarks.includes(currentPage)}
-                                onClick={() => void handleBookmark()}
-                                className="flex flex-col items-center gap-2 rounded-xl border p-4 disabled:opacity-50"
-                            >
-                                <Bookmark
-                                    className={`size-6 ${bookmarks.includes(currentPage)
-                                            ? "fill-black"
-                                            : ""
-                                        }`}
-                                />
-
-                                <span className="text-sm font-semibold">
-                                    {bookmarks.includes(currentPage)
-                                        ? "保存済み"
-                                        : "保存"}
-                                </span>
-
-                                <span className="text-xs text-neutral-500">
-                                    スライド
-                                </span>
-                            </button>
-
-                        </div>
-
-                        {/* ブックマーク一覧 */}
-                        <section className="mt-8 rounded-xl border p-4">
-
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Bookmark className="size-4" />
-                                    <h2 className="text-sm font-semibold">
-                                        保存したスライド
-                                    </h2>
-                                </div>
-
-                                <span className="text-xs text-neutral-500">
-                                    {visibleBookmarks.length}件
-                                </span>
-                            </div>
-
-                            {visibleBookmarks.length === 0 ? (
-                                <p className="mt-4 text-xs text-neutral-400">
-                                    気になったスライドを保存できます。
-                                </p>
-                            ) : (
-                                <div className="mt-4 grid grid-cols-4 gap-2">
-                                    {visibleBookmarks.map((number) => (
-                                        <Button
-                                            key={number}
-                                            variant="outline"
-                                            onClick={() => setPage(number)}
-                                        >
+                            {visibleBookmarks.length ? (
+                                <div className="grid max-h-48 grid-cols-4 gap-2 overflow-auto p-2">
+                                    {visibleBookmarks.map(number => (
+                                        <Button key={number} variant="outline" onClick={() => { setPage(number); setMenuOpen(false) }}>
                                             {number}
                                         </Button>
                                     ))}
                                 </div>
-                            )}
-
-                        </section>
-                    </>
-                ) : (
-                    <div className="mt-8 rounded-xl border p-10 text-center">
-                        <p className="font-medium">
-                            {ended
-                                ? "発表は終了しました"
-                                : "発表の開始をお待ちください"}
-                        </p>
-
-                        <p className="mt-3 text-sm text-neutral-500">
-                            {ended
-                                ? "この資料は公開されていません。"
-                                : "現在閲覧できる資料はありません。"}
-                        </p>
+                            ) : <p className="px-2 py-3 text-xs text-neutral-500">保存したスライドはありません。</p>}
+                            <Link to="/join" className="mt-2 flex min-h-11 items-center gap-2 border-t border-neutral-100 px-2 text-sm text-neutral-600 hover:text-black">
+                                <ArrowLeft className="size-4" />参加画面に戻る
+                            </Link>
+                        </div>
+                    )}
+                </header>
+                <div className="flex flex-1 flex-col justify-center pb-16 pt-4">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                        <h1 className="min-w-0 truncate text-sm font-medium sm:text-base" title={session.title}>{session.title}</h1>
+                        <span className="flex shrink-0 items-center gap-1.5 text-xs text-neutral-500">
+                            <span className={`size-1.5 rounded-full ${live ? "bg-green-500" : "bg-neutral-400"}`} />
+                            {live ? "LIVE" : ended ? "発表終了" : "準備中"}
+                        </span>
                     </div>
-                )}
-
+                    {(error || actionError) && <p role="alert" className="mb-3 text-sm text-red-600">{actionError || error}</p>}
+                    {currentPage !== null ? (
+                        <>
+                            <div className="overflow-hidden rounded-xl border border-neutral-200">
+                                <SlideImage key={`${id}:${currentPage}:${session.status}`} sessionId={id} page={currentPage} />
+                                <div className="flex items-center justify-center gap-5 bg-white px-2 py-1">
+                                    <button type="button" aria-label="前のページ" disabled={currentIndex <= 0}
+                                        onClick={() => setPage(allowedPages[currentIndex - 1])}
+                                        className="flex size-11 items-center justify-center rounded-lg hover:bg-neutral-100 disabled:opacity-30">
+                                        <ChevronLeft className="size-5" strokeWidth={1.7} />
+                                    </button>
+                                    <span className="min-w-16 text-center text-sm tabular-nums">
+                                        <span className="font-medium">{currentPage}</span><span className="text-neutral-400"> / {session.total_pages}</span>
+                                    </span>
+                                    <button type="button" aria-label="次のページ" disabled={currentIndex >= allowedPages.length - 1}
+                                        onClick={() => setPage(allowedPages[currentIndex + 1])}
+                                        className="flex size-11 items-center justify-center rounded-lg hover:bg-neutral-100 disabled:opacity-30">
+                                        <ChevronRight className="size-5" strokeWidth={1.7} />
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="mt-2 flex items-center gap-2 text-sm tabular-nums sm:gap-3">
+                                {live && <>
+                                    <span className="flex min-h-11 items-center gap-1.5 px-1" aria-label={`${stats.participants}人が参加中`}>
+                                        <Users className="size-[19px]" strokeWidth={1.7} />{stats.participants}
+                                    </span>
+                                    <span className="h-4 w-px shrink-0 bg-neutral-200" aria-hidden="true" />
+                                </>}
+                                <button type="button" aria-label="いいね" aria-pressed={page === currentPage && stats.liked}
+                                    disabled={busy || !live} onClick={() => void handleLike()}
+                                    className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-1 active:scale-95 disabled:opacity-50">
+                                    <Heart strokeWidth={1.7} className={`size-[19px] ${page === currentPage && stats.liked ? "fill-red-500 text-red-500" : ""}`} />
+                                    <span>{page === currentPage ? stats.likes : "—"}</span>
+                                </button>
+                                <button type="button" aria-label="拍手" disabled={busy || !live} onClick={() => void handleClap()}
+                                    className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-1 active:scale-95 disabled:opacity-50">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-[19px]" aria-hidden="true">
+                                        <path d="m8 13-3-4a1.5 1.5 0 0 1 2.4-1.8l4 4.8-3-6a1.5 1.5 0 0 1 2.7-1.3l3 6-1-5a1.5 1.5 0 0 1 3-.5l1.5 8a6 6 0 0 1-11 4l-3-4a1.5 1.5 0 0 1 2.3-1.9L8 14" />
+                                        <path d="m19 3 1 2M22 8l-2 1" />
+                                    </svg>
+                                    <span>{page === currentPage ? stats.claps : "—"}</span>
+                                </button>
+                                <button type="button" aria-label={bookmarks.includes(currentPage) ? "保存を解除" : "スライドを保存"}
+                                    aria-pressed={bookmarks.includes(currentPage)} disabled={busy} onClick={() => void handleBookmark()}
+                                    className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-lg active:scale-95 disabled:opacity-50">
+                                    <Bookmark strokeWidth={1.7} className={`size-[19px] ${bookmarks.includes(currentPage) ? "fill-current" : ""}`} />
+                                </button>
+                            </div>
+                            <div className="flex min-h-11 items-center justify-center">
+                                {live && currentPage !== session.current_page && (
+                                    <Button variant="outline" size="sm" onClick={() => setPage(session.current_page)}>
+                                        発表者のページに戻る
+                                    </Button>
+                                )}
+                            </div>
+                        </>
+                    ) : (
+                        <div className="rounded-xl border border-neutral-200 p-8 text-center">
+                            <p className="font-medium">{ended ? "発表は終了しました" : "発表の開始をお待ちください"}</p>
+                            <p className="mt-3 text-sm text-neutral-500">{ended ? "この資料は公開されていません。" : "現在閲覧できる資料はありません。"}</p>
+                        </div>
+                    )}
+                </div>
             </div>
-
         </main>
     )
 }
