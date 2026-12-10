@@ -1,5 +1,6 @@
 
 import { supabase } from "@/lib/supabase"
+import { getCaptchaToken } from "@/lib/turnstile"
 import { requireJoinedSession } from "@/lib/joinResult"
 import type { PDFDocumentProxy } from "pdfjs-dist"
 
@@ -34,7 +35,9 @@ export async function ensureGuest() {
     if (error) throw error
     if (data.session) return data.session.user
 
-    const result = await supabase.auth.signInAnonymously()
+    const result = await supabase.auth.signInAnonymously({
+        options: { captchaToken: await getCaptchaToken() },
+    })
 
     if (result.error) throw result.error
     if (!result.data.user) {
