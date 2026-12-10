@@ -10,6 +10,7 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { joinSession } from "@/lib/sessions"
+import { JOIN_FAILURE_MESSAGE } from "@/lib/joinResult"
 
 export function JoinPage() {
   const navigate = useNavigate()
@@ -39,11 +40,7 @@ export function JoinPage() {
     } catch (error) {
       console.error(error)
 
-      setError(
-        error instanceof Error
-          ? error.message
-          : JSON.stringify(error)
-      )
+      setError(JOIN_FAILURE_MESSAGE)
     } finally {
       setLoading(false)
     }
