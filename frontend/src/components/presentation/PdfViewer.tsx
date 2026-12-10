@@ -24,6 +24,7 @@ import {
 
 import type {
     Presentation,
+    SavedEffects,
 } from "@/lib/presentations"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 
@@ -73,37 +74,80 @@ export function PdfViewer({
 
     const [saving, setSaving] = useState(false)
     const [saveMessage, setSaveMessage] = useState("")
+    const savedIdRef = useRef(presentation?.id ?? null)
+    const persistedRef = useRef(presentation ? JSON.stringify(presentation.effects ?? {}) : null)
+    const inFlightRef = useRef(false)
+    const queuedRef = useRef(false)
+    const mountedRef = useRef(false)
+    const effectsKey = JSON.stringify(voice.allEffects)
+    const latestRef = useRef(effectsKey)
+    const [persistedKey, setPersistedKey] = useState(
+        JSON.stringify(presentation?.effects ?? {})
+    )
 
-    const handleSave = async () => {
-        if (saving) return
+    useEffect(() => {
+        mountedRef.current = true
+        return () => { mountedRef.current = false }
+    }, [])
 
+    useEffect(() => {
+        latestRef.current = effectsKey
+    }, [effectsKey])
+
+    // 初回登録と更新を直列化し、保存中の編集も取りこぼさない。
+    const handleSave = useCallback(async () => {
+        if (inFlightRef.current) {
+            queuedRef.current = true
+            return
+        }
+        if (savedIdRef.current && persistedRef.current === latestRef.current) return
+        inFlightRef.current = true
         setSaving(true)
         setSaveMessage("")
-
         try {
-            if (savedId) {
-                await updateEffects(
-                    savedId,
-                    voice.allEffects
-                )
-            } else {
-                const saved = await savePresentation(
-                    file,
-                    voice.allEffects
-                )
-
-                setSavedId(saved.id)
-            }
-
-            setSaveMessage("保存しました")
+            do {
+                queuedRef.current = false
+                const snapshot = latestRef.current
+                const effects = JSON.parse(snapshot) as SavedEffects
+                if (savedIdRef.current) {
+                    if (snapshot !== persistedRef.current) {
+                        await updateEffects(savedIdRef.current, effects)
+                    }
+                } else {
+                    const saved = await savePresentation(file, effects)
+                    savedIdRef.current = saved.id
+                    if (mountedRef.current) setSavedId(saved.id)
+                }
+                persistedRef.current = snapshot
+                if (mountedRef.current) setPersistedKey(snapshot)
+            } while (mountedRef.current && queuedRef.current && latestRef.current !== persistedRef.current)
+            if (mountedRef.current) setSaveMessage("")
         } catch (error) {
             console.error(error)
-            setSaveMessage("保存に失敗しました")
+            if (mountedRef.current) setSaveMessage("保存に失敗しました")
         } finally {
-            setSaving(false)
+            inFlightRef.current = false
+            if (mountedRef.current) setSaving(false)
         }
-    }
+    }, [file])
 
+    // 同じ内容では再保存しない。失敗時は手動再試行または次の編集で再試行。
+    useEffect(() => {
+        if (!pdf || error || (savedId && effectsKey === persistedRef.current)) return
+        const timer = window.setTimeout(() => { void handleSave() }, 1000)
+        return () => window.clearTimeout(timer)
+    }, [pdf, error, effectsKey, savedId, handleSave])
+
+    const hasUnsavedChanges = !savedId || effectsKey !== persistedKey
+    useEffect(() => {
+        if (!pdf || (!hasUnsavedChanges && !saving)) return
+        const warn = (event: BeforeUnloadEvent) => {
+            event.preventDefault()
+            event.returnValue = ""
+        }
+        window.addEventListener("beforeunload", warn)
+        return () => window.removeEventListener("beforeunload", warn)
+    }, [pdf, hasUnsavedChanges, saving])
 
     // ページ切り替え
     const nextPage = useCallback(() => {
@@ -143,10 +187,14 @@ export function PdfViewer({
         if (document.fullscreenElement !== viewerRef.current) {
             void viewerRef.current?.requestFullscreen().catch(error => {
                 console.error("全画面表示に失敗しました", error)
-                setPanel("invite")
             })
         }
     }, [])
+
+    const requestInvitation = () => {
+        setPanel("invite")
+        if (!savedId) void handleSave()
+    }
 
     const finishPresentation = useCallback(() => {
         setPanel(null)
@@ -366,7 +414,7 @@ export function PdfViewer({
                         <div className="min-w-0 text-center">
                             <p className="truncate text-sm font-medium" title={title}>{title}</p>
                             <p role="status" className={`mt-1 text-xs ${saveMessage === "保存に失敗しました" ? "text-red-600" : "text-neutral-500"}`}>
-                                {saving ? "保存中…" : saveMessage || (savedId ? "保存済みの資料" : "未保存")}
+                                {saving ? "保存中…" : saveMessage || (!pdf ? "読み込み中…" : hasUnsavedChanges ? "保存待ち…" : "保存済み")}
                             </p>
                         </div>
                         <div className="flex justify-end">
@@ -375,12 +423,12 @@ export function PdfViewer({
                     </div>
                     <div className="flex items-center justify-center gap-5 border-b border-neutral-200 px-3 pb-5 pt-2 sm:gap-9">
                         {tools.map(({ label, icon: Icon, key }) => (
-                            <button type="button" key={key} disabled={!pdf} aria-pressed={panel === key} onClick={() => togglePanel(key)} className="group flex flex-col items-center gap-2 disabled:opacity-40">
+                            <button type="button" key={key} disabled={!pdf} aria-pressed={panel === key} onClick={() => { if (key === "invite") { requestInvitation() } else { togglePanel(key) } }} className="group flex flex-col items-center gap-2 disabled:opacity-40">
                                 <span className={`flex size-12 items-center justify-center rounded-xl transition-colors ${panel === key ? "bg-neutral-200 ring-1 ring-neutral-300" : "bg-neutral-100 group-hover:bg-neutral-200"}`}><Icon className="size-[22px]" strokeWidth={1.7} /></span>
                                 <span className="text-xs text-neutral-600">{label}</span>
                             </button>
                         ))}
-                        <button type="button" disabled={!pdf} onClick={toggleFullscreen} className="group flex flex-col items-center gap-2 disabled:opacity-40">
+                        <button type="button" disabled={!pdf} onClick={enterPresentation} className="group flex flex-col items-center gap-2 disabled:opacity-40">
                             <span className="flex size-12 items-center justify-center rounded-xl bg-neutral-900 text-white transition-colors group-hover:bg-neutral-700"><Play className="size-[22px]" strokeWidth={1.7} /></span>
                             <span className="text-xs text-neutral-600">発表</span>
                         </button>
@@ -450,7 +498,7 @@ export function PdfViewer({
                             <div className="space-y-3">
                                 <p className="break-all text-sm font-medium">{file.name}</p>
                                 <p className="text-xs text-neutral-500">{pdf?.numPages ?? 0} ページ</p>
-                                <Button className="w-full" disabled={!pdf || saving} onClick={handleSave}><Save className="size-4" />{saving ? "保存中…" : "変更を保存"}</Button>
+                                <Button className="w-full" disabled={!pdf || saving || !hasUnsavedChanges} onClick={handleSave}><Save className="size-4" />{saving ? "保存中…" : saveMessage ? "再試行" : "変更を保存"}</Button>
                             </div>
                         )}
                     </aside>
@@ -476,17 +524,14 @@ export function PdfViewer({
             {/* パネルを閉じてもセッションをアンマウントしない。QRと終了画面は親のhiddenの外に置く。 */}
             {pdf && (
                 <>
-                    {!isFullscreen && panel === "invite" && (
-                        <div className="border-t border-neutral-200 px-4 pt-4">
-                            <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">聴講者の招待</h2><button type="button" aria-label="招待パネルを閉じる" onClick={() => setPanel(null)}><X className="size-4" /></button></div>
-                            {!savedId && <div className="mb-3 flex flex-wrap items-center gap-3"><p className="text-xs text-neutral-600">招待する前に資料を保存してください。</p><Button size="sm" disabled={saving} onClick={handleSave}>{saving ? "保存中…" : "資料を保存"}</Button></div>}
-                        </div>
-                    )}
                     <HostSessionPanel
                         pdf={pdf}
                         presentationId={savedId}
                         pageNumber={pageNumber}
                         showPanel={panel === "invite"}
+                        saveError={!savedId ? saveMessage : ""}
+                        onSave={() => void handleSave()}
+                        onInvite={requestInvitation}
                         isFullscreen={isFullscreen}
                         onClosePanel={() => setPanel(null)}
                         onPresent={enterPresentation}

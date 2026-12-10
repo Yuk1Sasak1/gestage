@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import {
     Users,
     Heart,
     QrCode,
-    Play,
     CirclePlay,
     Maximize,
     Minimize,
@@ -35,6 +34,9 @@ type Props = {
     presentationId: string | null
     pageNumber: number
     showPanel: boolean
+    saveError: string
+    onSave: () => void
+    onInvite: () => void
     isFullscreen: boolean
     onClosePanel: () => void
     onPresent: () => void
@@ -47,6 +49,9 @@ export function HostSessionPanel({
     presentationId,
     pageNumber,
     showPanel,
+    saveError,
+    onSave,
+    onInvite,
     isFullscreen,
     onClosePanel,
     onPresent,
@@ -99,7 +104,7 @@ export function HostSessionPanel({
     }, [activeId, pageNumber])
 
     // 発表開始
-    const handleStart = async () => {
+    const handleStart = useCallback(async () => {
         if (!presentationId || busy) return
 
         setBusy(true)
@@ -137,7 +142,6 @@ export function HostSessionPanel({
                 status: "live",
             })
 
-            setShowQR(true)
             setProgress("")
 
             void refresh()
@@ -148,7 +152,14 @@ export function HostSessionPanel({
             setProgress("")
             setBusy(false)
         }
-    }
+    }, [presentationId, busy, created, pdf, refresh])
+
+    // 招待ボタンで画面を開き、保存完了後に共有を自動準備する。
+    useEffect(() => {
+        if (!showPanel || !presentationId || busy || error || current?.status === "live") return
+        const timer = window.setTimeout(() => { void handleStart() }, 0)
+        return () => window.clearTimeout(timer)
+    }, [showPanel, presentationId, busy, error, current?.status, handleStart])
 
     // 公開するページを選択
     const togglePublicPage = (page: number) => {
@@ -209,6 +220,12 @@ export function HostSessionPanel({
         ? `${baseUrl}/join?code=${current.join_code}`
         : ""
 
+    const closeInvitation = () => {
+        setShowQR(false)
+        setError("")
+        onClosePanel()
+    }
+
     const openPresentation = () => {
         setShowQR(false)
         onClosePanel()
@@ -217,131 +234,81 @@ export function HostSessionPanel({
 
     return (
         <>
-            {showPanel && !isFullscreen && (
-                <section className="mt-4 rounded-xl border bg-white p-4 text-black">
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 className="font-semibold">
-                                発表セッション
-                            </h2>
-
-                            <p className="mt-1 text-xs text-neutral-500">
-                                {current?.status === "live"
-                                    ? "発表中"
-                                    : current?.status === "ended"
-                                        ? "発表終了"
-                                        : "聴講者を招待できます"}
-                            </p>
-                        </div>
-
-                        {current?.status !== "live" ? (
-                            <Button
-                                disabled={busy || !presentationId}
-                                onClick={() => void handleStart()}
-                            >
-                                <Play className="size-4" />
-                                {busy ? "準備中..." : "招待を開始"}
-                            </Button>
-                        ) : (
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setShowQR(true)}
-                                >
-                                    <QrCode className="size-4" />
-                                    QRコード
-                                </Button>
-
-                                <Button
-                                    variant="outline"
-                                    disabled={busy}
-                                    onClick={() => setShowEnd(true)}
-                                >
-                                    <Square className="size-4" />
-                                    発表終了
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-
-                    {!presentationId && (
-                        <p className="mt-3 text-xs text-neutral-500">
-                            招待するには、先に資料を保存してください。
-                        </p>
-                    )}
-
-                    {busy && progress && (
-                        <p role="status" className="mt-3 text-sm">
-                            {progress}
-                        </p>
-                    )}
-
-                    {error && (
-                        <p role="alert" className="mt-3 text-sm text-red-600">
-                            {error}
-                        </p>
-                    )}
-
-                    {current?.status === "live" && (
-                        <div className="mt-4 grid grid-cols-3 gap-3">
-
-                            <div className="rounded-lg bg-neutral-100 p-4 text-center">
-                                <Users className="mx-auto size-5" />
-                                <p className="mt-2 text-2xl font-bold">
-                                    {stats.participants}
-                                </p>
-                                <p className="text-xs text-neutral-500">
-                                    参加者
-                                </p>
-                            </div>
-
-                            <div className="rounded-lg bg-neutral-100 p-4 text-center">
-                                <Heart className="mx-auto size-5 text-red-500" />
-                                <p className="mt-2 text-2xl font-bold">
-                                    {stats.likes}
-                                </p>
-                                <p className="text-xs text-neutral-500">
-                                    いいね
-                                </p>
-                            </div>
-
-                            <div className="rounded-lg bg-neutral-100 p-4 text-center">
-                                <p>👏</p>
-                                <p className="mt-2 text-2xl font-bold">
-                                    {stats.claps}
-                                </p>
-                                <p className="text-xs text-neutral-500">
-                                    拍手
-                                </p>
-                            </div>
-
-                        </div>
-                    )}
-
-                </section>
+            {/* 全画面でも同じセッションを維持し、QR再表示と終了を可能にする。 */}
+            {isFullscreen && current?.status !== "live" && !showQR && !showPanel && !showEnd && (
+                <div className="absolute right-4 top-4 z-30 flex items-center gap-2 text-white">
+                    <button type="button" onClick={onInvite}
+                        className="flex h-11 items-center gap-2 rounded-full bg-neutral-900/90 px-4 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-700">
+                        <QrCode className="size-[18px]" strokeWidth={1.7} />
+                        {busy ? "招待を準備中…" : "聴講者を招待"}
+                    </button>
+                    <button type="button" disabled={busy} onClick={onEnd}
+                        className="flex h-11 items-center gap-2 rounded-full bg-neutral-900/90 px-4 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-700 disabled:opacity-50">
+                        <Square className="size-[18px]" strokeWidth={1.7} />
+                        発表終了
+                    </button>
+                </div>
             )}
 
-            {/* 全画面でも同じセッションを維持し、QR再表示と終了を可能にする。 */}
-            {isFullscreen && current?.status === "live" && !showQR && !showEnd && (
-                <div className="absolute right-3 top-3 z-30 flex items-center gap-2 rounded-xl bg-neutral-900/90 p-2 text-white shadow-sm">
-                    <span className="flex items-center gap-1.5 px-2 text-xs tabular-nums" aria-label={`${stats.participants}人が参加中`}>
-                        <Users className="size-4" strokeWidth={1.7} />
-                        {stats.participants}
-                    </span>
-                    <button type="button" title="QRコードを再表示" aria-label="QRコードを再表示"
-                        className="rounded-lg p-2 hover:bg-white/15" onClick={() => setShowQR(true)}>
-                        <QrCode className="size-4" strokeWidth={1.7} />
-                    </button>
-                    <button type="button" title="発表終了" aria-label="発表終了"
-                        className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs hover:bg-white/15" disabled={busy} onClick={() => setShowEnd(true)}>
-                        <Square className="size-4" strokeWidth={1.7} />発表終了
+            {isFullscreen && current?.status === "live" && !showQR && !showPanel && !showEnd && (
+                <div className="absolute right-4 top-4 z-30 flex items-center gap-2 text-white">
+                    <div className="flex h-11 items-center gap-4 rounded-full bg-neutral-900/90 px-4 shadow-sm">
+
+                        <span className="flex items-center gap-2 text-base tabular-nums" title="参加人数">
+                            <Users className="size-[18px] text-neutral-400" strokeWidth={1.7} />
+                            {stats.participants}
+                        </span>
+
+                        <span className="flex items-center gap-2 text-base tabular-nums" title="いいね">
+                            <Heart className="size-[18px] text-neutral-400" strokeWidth={1.7} />
+                            {stats.likes}
+                        </span>
+
+                        <span className="flex items-center gap-2 text-base tabular-nums" title="拍手">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="size-[18px] text-neutral-400"
+                                aria-hidden="true"
+                            >
+                                <path d="m8 13-3-4a1.5 1.5 0 0 1 2.4-1.8l4 4.8-3-6a1.5 1.5 0 0 1 2.7-1.3l3 6-1-5a1.5 1.5 0 0 1 3-.5l1.5 8a6 6 0 0 1-11 4l-3-4a1.5 1.5 0 0 1 2.3-1.9L8 14" />
+                                <path d="m19 3 1 2M22 8l-2 1" />
+                            </svg>
+                            {stats.claps}
+                        </span>
+
+                        <div className="h-5 w-px bg-neutral-700" />
+
+                        <button
+                            type="button"
+                            title="QRコードを再表示"
+                            aria-label="QRコードを再表示"
+                            className="rounded-full p-2 transition-colors hover:bg-white/10"
+                            onClick={() => setShowQR(true)}
+                        >
+                            <QrCode className="size-[18px]" strokeWidth={1.7} />
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        title="発表終了"
+                        disabled={busy}
+                        onClick={() => setShowEnd(true)}
+                        className="flex h-11 items-center gap-2 rounded-full bg-neutral-900/90 px-4 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-700 disabled:opacity-50"
+                    >
+                        <Square className="size-[18px]" strokeWidth={1.7} />
+                        発表終了
                     </button>
                 </div>
             )}
 
             {/* 会場向けQRコード専用画面。4モジュール分の余白を確保する。 */}
-            {showQR && current?.status === "live" && (
+            {(showPanel || showQR) && (
                 <div role="dialog" aria-modal="true" aria-labelledby="session-qr-title" data-session-dialog
                     className="fixed inset-0 z-[100] flex h-dvh w-full flex-col overflow-y-auto bg-white text-neutral-900">
                     <header className="flex shrink-0 items-center justify-between px-5 py-4 sm:px-8">
@@ -353,31 +320,52 @@ export function HostSessionPanel({
                                 onClick={onToggleFullscreen}>
                                 {isFullscreen ? <Minimize className="size-5" strokeWidth={1.5} /> : <Maximize className="size-5" strokeWidth={1.5} />}
                             </button>
-                            <button type="button" aria-label="QRコードを閉じる" className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900" onClick={() => setShowQR(false)}>
+                            <button type="button" aria-label="QRコードを閉じる" className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900" onClick={closeInvitation}>
                                 <X className="size-5" strokeWidth={1.5} />
                             </button>
                         </div>
                     </header>
                     <main className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-2 sm:gap-4">
                         <h2 id="session-qr-title" className="text-center text-[clamp(1.4rem,3.4vw,3rem)] font-semibold tracking-tight">スマホで発表に参加</h2>
-                        <QRCodeSVG value={joinUrl} size={512} level="M" marginSize={4} bgColor="#ffffff" fgColor="#000000"
-                            className="block h-auto shrink-0" style={{ width: "min(48dvh, 80vw)", maxHeight: "48dvh" }} />
-                        <div className="space-y-1 text-center">
-                            <p className="text-sm text-neutral-500 sm:text-base">参加コード</p>
-                            <p className="text-[clamp(2rem,5vw,4rem)] leading-none font-semibold tracking-wider tabular-nums">
-                                {current.join_code.slice(0, 3)} {current.join_code.slice(3)}
-                            </p>
-                        </div>
-                        <p role="status" className="flex items-center gap-2 text-base text-neutral-600 sm:text-xl">
-                            <Users className="size-5" strokeWidth={1.6} />
-                            <span><span className="font-medium tabular-nums">{stats.participants}</span>人が参加中</span>
-                        </p>
+                        {current?.status === "live" ? (
+                            <>
+                                <QRCodeSVG value={joinUrl} size={512} level="M" marginSize={4} bgColor="#ffffff" fgColor="#000000"
+                                    className="block h-auto shrink-0" style={{ width: "min(48dvh, 80vw)", maxHeight: "48dvh" }} />
+                                <div className="space-y-1 text-center">
+                                    <p className="text-sm text-neutral-500 sm:text-base">参加コード</p>
+                                    <p className="text-[clamp(2rem,5vw,4rem)] leading-none font-semibold tracking-wider tabular-nums">
+                                        {current.join_code.slice(0, 3)} {current.join_code.slice(3)}
+                                    </p>
+                                </div>
+                                <p role="status" className="flex items-center gap-2 text-base text-neutral-600 sm:text-xl">
+                                    <Users className="size-5" strokeWidth={1.6} />
+                                    <span><span className="font-medium tabular-nums">{stats.participants}</span>人が参加中</span>
+                                </p>
+                            </>
+                        ) : (
+                            <div className="flex min-h-[min(48dvh,320px)] flex-col items-center justify-center gap-4 text-center">
+                                {error || saveError ? (
+                                    <>
+                                        <p role="alert" className="text-sm text-red-600">{error || saveError}</p>
+                                        <Button onClick={() => { setError(""); if (!presentationId) onSave() }} disabled={busy}>再試行</Button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div aria-hidden="true" className="size-10 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-900" />
+                                        <p role="status" className="text-sm text-neutral-500">{!presentationId ? "資料を保存中…" : progress || "招待を準備中…"}</p>
+                                    </>
+                                )}
+                            </div>
+                        )}
                     </main>
-                    <footer className="flex shrink-0 justify-end px-5 py-4 sm:px-8 sm:py-6">
-                        <button type="button" onClick={openPresentation}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 sm:px-6 sm:py-4 sm:text-base">
+                    <footer className="flex shrink-0 items-center justify-end gap-3 px-5 py-4 sm:px-8 sm:py-6">
+                        {current?.status === "live" && (
+                            <button type="button" disabled={busy} onClick={() => { closeInvitation(); setShowEnd(true) }} className="rounded-xl px-4 py-3 text-sm text-neutral-600 hover:bg-neutral-100 disabled:opacity-40">発表終了</button>
+                        )}
+                        <button type="button" disabled={current?.status !== "live" || busy} onClick={openPresentation}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 sm:px-6 sm:py-4 sm:text-base disabled:opacity-40">
                             <CirclePlay className="size-5" strokeWidth={1.7} />
-                            発表開始
+                            {isFullscreen ? "発表に戻る" : "発表開始"}
                         </button>
                     </footer>
                 </div>
