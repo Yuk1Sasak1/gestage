@@ -36,6 +36,7 @@ type Props = {
     showPanel: boolean
     saveError: string
     onSave: () => void
+    onInvite: () => void
     isFullscreen: boolean
     onClosePanel: () => void
     onPresent: () => void
@@ -50,6 +51,7 @@ export function HostSessionPanel({
     showPanel,
     saveError,
     onSave,
+    onInvite,
     isFullscreen,
     onClosePanel,
     onPresent,
@@ -233,6 +235,21 @@ export function HostSessionPanel({
     return (
         <>
             {/* 全画面でも同じセッションを維持し、QR再表示と終了を可能にする。 */}
+            {isFullscreen && current?.status !== "live" && !showQR && !showPanel && !showEnd && (
+                <div className="absolute right-4 top-4 z-30 flex items-center gap-2 text-white">
+                    <button type="button" onClick={onInvite}
+                        className="flex h-11 items-center gap-2 rounded-full bg-neutral-900/90 px-4 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-700">
+                        <QrCode className="size-[18px]" strokeWidth={1.7} />
+                        {busy ? "招待を準備中…" : "聴講者を招待"}
+                    </button>
+                    <button type="button" disabled={busy} onClick={onEnd}
+                        className="flex h-11 items-center gap-2 rounded-full bg-neutral-900/90 px-4 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-700 disabled:opacity-50">
+                        <Square className="size-[18px]" strokeWidth={1.7} />
+                        発表終了
+                    </button>
+                </div>
+            )}
+
             {isFullscreen && current?.status === "live" && !showQR && !showPanel && !showEnd && (
                 <div className="absolute right-4 top-4 z-30 flex items-center gap-2 text-white">
                     <div className="flex h-11 items-center gap-4 rounded-full bg-neutral-900/90 px-4 shadow-sm">
@@ -348,7 +365,7 @@ export function HostSessionPanel({
                         <button type="button" disabled={current?.status !== "live" || busy} onClick={openPresentation}
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 sm:px-6 sm:py-4 sm:text-base disabled:opacity-40">
                             <CirclePlay className="size-5" strokeWidth={1.7} />
-                            発表開始
+                            {isFullscreen ? "発表に戻る" : "発表開始"}
                         </button>
                     </footer>
                 </div>

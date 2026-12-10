@@ -187,10 +187,14 @@ export function PdfViewer({
         if (document.fullscreenElement !== viewerRef.current) {
             void viewerRef.current?.requestFullscreen().catch(error => {
                 console.error("全画面表示に失敗しました", error)
-                setPanel("invite")
             })
         }
     }, [])
+
+    const requestInvitation = () => {
+        setPanel("invite")
+        if (!savedId) void handleSave()
+    }
 
     const finishPresentation = useCallback(() => {
         setPanel(null)
@@ -419,12 +423,12 @@ export function PdfViewer({
                     </div>
                     <div className="flex items-center justify-center gap-5 border-b border-neutral-200 px-3 pb-5 pt-2 sm:gap-9">
                         {tools.map(({ label, icon: Icon, key }) => (
-                            <button type="button" key={key} disabled={!pdf} aria-pressed={panel === key} onClick={() => { if (key === "invite") { setPanel("invite"); if (!savedId) void handleSave() } else { togglePanel(key) } }} className="group flex flex-col items-center gap-2 disabled:opacity-40">
+                            <button type="button" key={key} disabled={!pdf} aria-pressed={panel === key} onClick={() => { if (key === "invite") { requestInvitation() } else { togglePanel(key) } }} className="group flex flex-col items-center gap-2 disabled:opacity-40">
                                 <span className={`flex size-12 items-center justify-center rounded-xl transition-colors ${panel === key ? "bg-neutral-200 ring-1 ring-neutral-300" : "bg-neutral-100 group-hover:bg-neutral-200"}`}><Icon className="size-[22px]" strokeWidth={1.7} /></span>
                                 <span className="text-xs text-neutral-600">{label}</span>
                             </button>
                         ))}
-                        <button type="button" disabled={!pdf} onClick={toggleFullscreen} className="group flex flex-col items-center gap-2 disabled:opacity-40">
+                        <button type="button" disabled={!pdf} onClick={enterPresentation} className="group flex flex-col items-center gap-2 disabled:opacity-40">
                             <span className="flex size-12 items-center justify-center rounded-xl bg-neutral-900 text-white transition-colors group-hover:bg-neutral-700"><Play className="size-[22px]" strokeWidth={1.7} /></span>
                             <span className="text-xs text-neutral-600">発表</span>
                         </button>
@@ -527,6 +531,7 @@ export function PdfViewer({
                         showPanel={panel === "invite"}
                         saveError={!savedId ? saveMessage : ""}
                         onSave={() => void handleSave()}
+                        onInvite={requestInvitation}
                         isFullscreen={isFullscreen}
                         onClosePanel={() => setPanel(null)}
                         onPresent={enterPresentation}
