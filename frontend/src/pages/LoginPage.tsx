@@ -4,6 +4,7 @@ import type { FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
+import { getCaptchaToken } from "@/lib/turnstile"
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -22,6 +23,7 @@ export function LoginPage() {
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: { captchaToken: await getCaptchaToken() },
       })
 
       if (error) throw error
