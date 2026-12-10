@@ -4,6 +4,7 @@ import { Ellipsis, Plus, Search, Trash2 } from "lucide-react"
 import { LibraryThumbnail } from "@/components/presentation/LibraryThumbnail"
 import { listPresentations, deletePresentation } from "@/lib/presentations"
 import type { Presentation } from "@/lib/presentations"
+import { selectLibraryItems } from "@/lib/library"
 
 export function LibraryPage() {
     const [items, setItems] = useState<Presentation[]>([])
@@ -30,9 +31,7 @@ export function LibraryPage() {
             setError("資料の削除に失敗しました。")
         } finally { setDeletingId(null) }
     }
-    const normalized = query.normalize("NFKC").trim().toLocaleLowerCase("ja")
-    const visible = items.filter(item => item.title.normalize("NFKC").toLocaleLowerCase("ja").includes(normalized))
-        .sort((a, b) => sort === "name" ? a.title.localeCompare(b.title, "ja") : sort === "old" ? a.updated_at.localeCompare(b.updated_at) : b.updated_at.localeCompare(a.updated_at))
+    const visible = selectLibraryItems(items, query, sort)
     return <main className="flex-1 bg-white px-6 py-16 text-black">
         <div className="mx-auto max-w-6xl">
             <div className="flex flex-wrap items-center justify-between gap-4">
