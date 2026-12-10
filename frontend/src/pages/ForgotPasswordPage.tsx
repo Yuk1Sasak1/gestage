@@ -4,6 +4,7 @@ import type { FormEvent } from "react"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
+import { getCaptchaToken } from "@/lib/turnstile"
 
 export function ForgotPasswordPage() {
     const [email, setEmail] = useState("")
@@ -20,6 +21,7 @@ export function ForgotPasswordPage() {
         try {
             const { error } =
                 await supabase.auth.resetPasswordForEmail(email, {
+                    captchaToken: await getCaptchaToken(),
                     redirectTo: `${window.location.origin}/reset-password`,
                 })
 
