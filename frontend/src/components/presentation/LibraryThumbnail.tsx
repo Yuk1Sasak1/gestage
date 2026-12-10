@@ -25,7 +25,7 @@ export function LibraryThumbnail({ item }: { item: Presentation }) {
             queue = queue.catch(() => undefined).then(async () => {
                 const rendered = await renderThumbnail(
                     target,
-                    async () => (await loadPresentation(item)).arrayBuffer(),
+                    async () => (await loadPresentation(item, controller.signal)).arrayBuffer(),
                     data => pdfjs.getDocument({ data }),
                     controller.signal,
                 )
