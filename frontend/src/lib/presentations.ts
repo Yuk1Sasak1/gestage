@@ -87,11 +87,12 @@ export async function getPresentation(id: string) {
 }
 
 export async function loadPresentation(
-    presentation: Presentation
+    presentation: Presentation,
+    signal?: AbortSignal,
 ) {
     const { data, error } = await supabase.storage
         .from("presentations")
-        .download(presentation.file_path)
+        .download(presentation.file_path, {}, { signal })
 
     if (error) throw error
 
