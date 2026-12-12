@@ -4,6 +4,7 @@ import type { FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
+import { getCaptchaToken } from "@/lib/turnstile"
 
 export function RegisterPage() {
     const navigate = useNavigate()
@@ -36,6 +37,7 @@ export function RegisterPage() {
                 email,
                 password,
                 options: {
+                    captchaToken: await getCaptchaToken(),
                     emailRedirectTo: `${window.location.origin}/library`,
                 },
             })
