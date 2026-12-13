@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer"
 import { HomePage } from "@/pages/HomePage"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
+const PrivacyPage = lazy(() => import("@/pages/PrivacyPage").then(module => ({ default: module.PrivacyPage })))
 const PresentPage = lazy(() => import("@/pages/PresentPage").then(module => ({ default: module.PresentPage })))
 const JoinPage = lazy(() => import("@/pages/JoinPage").then(module => ({ default: module.JoinPage })))
 const LoginPage = lazy(() => import("@/pages/LoginPage").then(module => ({ default: module.LoginPage })))
@@ -25,6 +26,7 @@ function App() {
       <Suspense fallback={<main role="status" className="flex-1 p-10 text-center text-neutral-500">読み込み中...</main>}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
 
         <Route
           path="/present"
