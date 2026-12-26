@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/layout/BrandLogo"
 import { useEffect, useRef, useState, useCallback } from "react"
 import {
     ChevronDown,
@@ -409,7 +410,7 @@ export function PdfViewer({
                     <div className="grid grid-cols-[1fr_minmax(0,2fr)_1fr] items-center gap-2 px-4 py-3">
                         <div className="flex items-center gap-3">
                             <button type="button" title="スライド一覧" aria-label="スライド一覧" aria-pressed={sidebar} onClick={() => setSidebar(v => !v)} className="rounded-lg p-2 hover:bg-neutral-100"><PanelLeft className="size-5" /></button>
-                            <span className="hidden text-xl font-semibold tracking-tight sm:block">gestage.</span>
+                            <BrandLogo className="hidden h-7 w-auto sm:block" />
                         </div>
                         <div className="min-w-0 text-center">
                             <p className="truncate text-sm font-medium" title={title}>{title}</p>

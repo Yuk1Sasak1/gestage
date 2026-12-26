@@ -1,4 +1,5 @@
 
+import { BrandLogo } from "@/components/layout/BrandLogo"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
@@ -25,9 +26,9 @@ export function Header() {
             <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
                 <Link
                     to="/"
-                    className="text-2xl font-bold tracking-tight"
+                    className="shrink-0"
                 >
-                    gestage.
+                    <BrandLogo className="h-8 w-auto sm:h-9" />
                 </Link>
 
                 {!loading && (

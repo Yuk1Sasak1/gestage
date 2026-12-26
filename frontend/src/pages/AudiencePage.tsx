@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/layout/BrandLogo"
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 
@@ -256,7 +257,7 @@ export function AudiencePage() {
         <main className="flex flex-1 flex-col bg-white text-neutral-900">
             <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 sm:px-6">
                 <header className="relative flex items-center justify-between py-4">
-                    <span className="text-xl font-semibold tracking-tight">gestage.</span>
+                    <BrandLogo className="h-7 w-auto" />
                     <button type="button" aria-label="その他" aria-expanded={menuOpen}
                         onClick={() => setMenuOpen(v => !v)}
                         className="flex size-11 items-center justify-center rounded-lg hover:bg-neutral-100">

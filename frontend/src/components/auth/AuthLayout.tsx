@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/layout/BrandLogo"
 import { useState } from "react"
 import type { ComponentProps, ReactNode } from "react"
 import { Eye, EyeOff } from "lucide-react"
@@ -5,7 +6,9 @@ import { Eye, EyeOff } from "lucide-react"
 export function AuthLayout({ children }: { children: ReactNode }) {
     return <main className="flex flex-1 items-center justify-center bg-white px-6 py-16 text-black">
         <div className="w-full max-w-[290px] space-y-4">
-            <h1 className="mb-8 text-center text-3xl font-semibold tracking-tight">gestage.</h1>
+            <h1 className="mb-8 text-center">
+                <BrandLogo className="mx-auto h-10 w-auto" />
+            </h1>
             {children}
         </div>
     </main>
