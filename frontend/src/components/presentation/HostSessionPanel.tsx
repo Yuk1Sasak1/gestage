@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/layout/BrandLogo"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import {
@@ -312,7 +313,7 @@ export function HostSessionPanel({
                 <div role="dialog" aria-modal="true" aria-labelledby="session-qr-title" data-session-dialog
                     className="fixed inset-0 z-[100] flex h-dvh w-full flex-col overflow-y-auto bg-white text-neutral-900">
                     <header className="flex shrink-0 items-center justify-between px-5 py-4 sm:px-8">
-                        <span className="text-xl font-semibold tracking-tight sm:text-2xl">gestage.</span>
+                        <BrandLogo className="h-7 w-auto sm:h-8" />
                         <div className="flex items-center gap-2">
                             <button type="button" aria-label={isFullscreen ? "全画面表示を終了" : "全画面表示"}
                                 title={isFullscreen ? "全画面表示を終了" : "全画面表示"}

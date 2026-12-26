@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 635 202" role="img" aria-label="gestage">
+  <title>gestage</title>
+  <g fill="none" stroke="#111111" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the first g: presenter reaching towards a gesture pointer -->
+    <circle cx="62" cy="56" r="31"/>
+    <path d="M17 164 C27 117 116 127 139 66"/>
+    <!-- e -->
+    <path d="M164 113 H232 C232 94 217 79 198 79 C179 79 164 94 164 113 C164 132 179 147 198 147 C211 147 222 141 227 134"/>
+    <!-- s -->
+    <path d="M306 89 C295 75 265 75 256 89 C245 107 269 113 281 116 C299 121 311 126 306 137 C300 153 268 151 254 138"/>
+    <!-- t -->
+    <path d="M341 55 V132 Q341 151 363 146"/>
+    <path d="M323 80 H364"/>
+    <!-- a -->
+    <circle cx="412" cy="113" r="34"/>
+    <path d="M446 80 V147"/>
+    <!-- g -->
+    <circle cx="496" cy="113" r="34"/>
+    <path d="M530 80 V149 C530 183 486 187 469 169"/>
+    <!-- e -->
+    <path d="M552 113 H620 C620 94 605 79 586 79 C567 79 552 94 552 113 C552 132 567 147 586 147 C599 147 610 141 615 134"/>
+  </g>
+  <circle cx="145" cy="38" r="14" fill="#FF3030"/>
+</svg>
