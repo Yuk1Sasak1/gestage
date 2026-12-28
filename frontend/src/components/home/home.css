@@ -1,0 +1,1967 @@
+/* Landing-page styles. Scoped so presentation, authentication and audience screens retain their existing styling. */
+.gestage-home {
+  --ink: #171719;
+  --body: #55555a;
+  --line: #e9e9eb;
+  --red: #ef233c;
+  --shell: #f5f5f6;
+  --width: 1030px;
+  --ease: cubic-bezier(.2,.82,.24,1);
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.gestage-home * {
+  box-sizing: border-box;
+}
+.gestage-home {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.gestage-home img {
+  display: block;
+  max-width: 100%;
+}
+.gestage-home a {
+  text-decoration: none;
+  color: inherit;
+}
+.gestage-home button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gestage-home button:focus-visible,.gestage-home a:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.gestage-home button:disabled {
+  cursor: default;
+}
+.gestage-home .header {
+  margin: auto;
+  width: calc(100% - 76px);
+  max-width: var(--width);
+  height: 86px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  gap: 15px;
+}
+.gestage-home .brand img {
+  width: 136px;
+}
+.gestage-home .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gestage-home .language {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 14px;
+}
+.gestage-home .language button {
+  border: 0;
+  background: transparent;
+  color: #77777a;
+  padding: 5px;
+  letter-spacing: .02em;
+}
+.gestage-home .language button[aria-pressed=true] {
+  font-weight: 700;
+  color: #222;
+}
+.gestage-home .language span {
+  color: #aaa;
+}
+.gestage-home .btn {
+  border: 1px solid #d7d7db;
+  border-radius: 30px;
+  background: white;
+  padding: 9px 18px;
+  color: #222;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.gestage-home .btn.primary {
+  color: white;
+  background: #18181a;
+  border-color: #18181a;
+}
+.gestage-home .btn:hover {
+  filter: brightness(.95);
+}
+.gestage-home .hero {
+  width: calc(100% - 76px);
+  max-width: var(--width);
+  margin: auto;
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  gap: 55px;
+  align-items: center;
+  padding: 78px 0 82px;
+  min-height: 465px;
+}
+.gestage-home .hero-copy h1 {
+  font-size: clamp(50px,5vw,70px);
+  font-weight: 540;
+  line-height: 1.01;
+  letter-spacing: -.065em;
+  margin: 0 0 24px;
+  color: #151517;
+}
+.gestage-home .hero-copy h1 span,.gestage-home .ending h2 span {
+  color: var(--red);
+}
+.gestage-home .hero-copy p {
+  font-size: 16px;
+  line-height: 1.95;
+  max-width: 340px;
+  margin: 0;
+  color: #5b5b61;
+}
+.gestage-home .hero-view {
+  perspective: 1500px;
+  position: relative;
+}
+.gestage-home .window {
+  padding: 9px;
+  border-radius: 17px;
+  background: #f7f7f8;
+  border: 1px solid #dedee1;
+  box-shadow: 0 19px 45px -27px #00000042,0 4px 8px #00000008;
+  animation: gestage-home-heroReveal .9s var(--ease) both;
+  transform-origin: 48% 50%;
+}
+.gestage-home .window-top,.gestage-home .window-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 23px;
+  color: #77777c;
+  padding: 0 5px;
+  line-height: 1;
+  font-size: 10px;
+}
+.gestage-home .window-bottom {
+  height: 26px;
+  padding-top: 3px;
+}
+.gestage-home .dots {
+  display: flex;
+  gap: 5px;
+}
+.gestage-home .dots i {
+  width: 6px;
+  height: 6px;
+  background: #cdcdcf;
+  border-radius: 50%;
+}
+.gestage-home .tools {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.gestage-home .presentation {
+  aspect-ratio: 1.72;
+  border: 1px solid #e4e4e6;
+  border-radius: 8px;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.gestage-home .hero-slide {
+  position: absolute;
+  inset: 0;
+  padding: 12% 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.gestage-home .eyebrow {
+  letter-spacing: .105em;
+  color: #747479;
+  font-size: clamp(7px,.73vw,10px);
+  font-weight: 500;
+}
+.gestage-home .hero-slide h2 {
+  font-size: clamp(25px,3.1vw,44px);
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  margin: 11px 0 15px;
+  font-weight: 650;
+}
+.gestage-home .slide-rule {
+  display: block;
+  width: 32px;
+  height: 3px;
+  background: #18181a;
+}
+.gestage-home .hero-red-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  position: absolute;
+  left: 71%;
+  top: 63%;
+  background: var(--red);
+  box-shadow: 0 0 9px #ef233c80;
+  animation: gestage-home-heroPoint 4.8s infinite ease-in-out;
+}
+.gestage-home .hero-slide-a {
+  animation: gestage-home-heroA 12.6s infinite cubic-bezier(.7,0,.3,1);
+}
+.gestage-home .hero-slide-b {
+  animation: gestage-home-heroB 12.6s infinite cubic-bezier(.7,0,.3,1);
+}
+.gestage-home .hero-slide-b em {
+  font-style: normal;
+  display: inline-block;
+  animation: gestage-home-heroEm 12.6s infinite var(--ease);
+}
+@keyframes gestage-home-heroReveal {
+  from {
+    transform: rotateY(-5deg) translate3d(0,7px,-50px);
+    opacity: .85;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes gestage-home-heroPoint {
+  0%,100% {
+    left: 71%;
+    top: 63%;
+  }
+  35% {
+    left: 61%;
+    top: 51%;
+  }
+  66% {
+    left: 82%;
+    top: 69%;
+  }
+}
+@keyframes gestage-home-heroA {
+  0%,39%,100% {
+    transform: none;
+    opacity: 1;
+  }
+  49%,91% {
+    transform: translateX(-101%);
+    opacity: .7;
+  }
+  92% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes gestage-home-heroB {
+  0%,39%,100% {
+    transform: translateX(101%);
+    opacity: 0;
+  }
+  49%,90% {
+    transform: none;
+    opacity: 1;
+  }
+  94% {
+    opacity: 0;
+  }
+}
+@keyframes gestage-home-heroEm {
+  0%,57%,100% {
+    color: inherit;
+    transform: none;
+    box-shadow: none;
+  }
+  65%,86% {
+    color: var(--red);
+    transform: scale(1.055);
+    box-shadow: 0 2px 0 var(--red);
+  }
+}
+.gestage-home .ending {
+  max-width: var(--width);
+  width: calc(100% - 76px);
+  margin: auto;
+  padding: 75px 0 80px;
+  text-align: center;
+}
+.gestage-home .ending h2 {
+  font-size: clamp(36px,4.65vw,63px);
+  font-weight: 520;
+  line-height: 1.08;
+  letter-spacing: -.065em;
+  margin: 0 0 16px;
+}
+.gestage-home .ending p {
+  font-size: 15px;
+  color: var(--body);
+  margin: 0;
+}
+.gestage-home .ending h2 span {
+  color: var(--red);
+}
+.gestage-home.inactive * {
+  animation-play-state: paused!important;
+}
+@media(min-width:701px) and (max-width:1030px) {
+  .gestage-home .hero {
+    gap: 28px;
+  }
+}
+@media(max-width:700px) {
+  .gestage-home .header,.gestage-home .hero,.gestage-home .ending {
+    width: calc(100% - 36px);
+  }
+  .gestage-home .header {
+    height: 70px;
+    gap: 7px;
+  }
+  .gestage-home .brand img {
+    width: 102px;
+  }
+  .gestage-home .header-actions {
+    gap: 5px;
+  }
+  .gestage-home .language {
+    gap: 2px;
+    margin-right: 2px;
+    font-size: 11px;
+  }
+  .gestage-home .language button {
+    padding: 3px;
+  }
+  .gestage-home .btn {
+    font-size: 10px;
+    padding: 7px 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gestage-home .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 30px;
+    padding: 53px 0 43px;
+  }
+  .gestage-home .hero-copy h1 {
+    font-size: clamp(48px,12vw,65px);
+    margin-bottom: 19px;
+  }
+  .gestage-home .hero-copy p {
+    font-size: 15px;
+  }
+  .gestage-home .window {
+    padding: 7px;
+  }
+  .gestage-home .hero-slide h2 {
+    font-size: clamp(25px,7vw,40px);
+  }
+  .gestage-home .eyebrow {
+    font-size: 8px;
+  }
+  .gestage-home .window-top,.gestage-home .window-bottom {
+    height: 19px;
+    font-size: 8px;
+  }
+  .gestage-home .ending {
+    padding: 53px 0 55px;
+  }
+  .gestage-home .ending h2 {
+    font-size: 42px;
+  }
+  .gestage-home .ending p {
+    font-size: 14px;
+  }
+}
+@media(max-width:365px) {
+  .gestage-home .header,.gestage-home .hero,.gestage-home .ending {
+    width: calc(100% - 28px);
+  }
+  .gestage-home .brand img {
+    width: 90px;
+  }
+  .gestage-home .btn {
+    padding: 7px 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gestage-home .language {
+    font-size: 10px;
+    gap: 0;
+  }
+  .gestage-home .header-actions {
+    gap: 3px;
+  }
+}
+/* Keep the sheet faces opaque during the depth entrance — the whole group
+   reveals as one object instead of drawing ghosted, overlapping words. */
+@keyframes gestage-home-layerSettleSheet {
+  from {
+    translate: 0 10px -55px;
+  }
+  to {
+    translate: 0 0 0;
+  }
+}
+/* The product frame is the visual constant. Only its content changes. */
+.gestage-home .hero {
+  padding-bottom: 78px;
+}
+.gestage-home .unified-features {
+  width: 100%;
+  border-top: 1px solid #ededee;
+}
+.gestage-home .feature-section {
+  background: #fff;
+  position: relative;
+}
+.gestage-home .feature-section:nth-child(even) {
+  background: #f6f6f7;
+}
+.gestage-home .feature-inner {
+  max-width: var(--width);
+  width: calc(100% - 76px);
+  margin: auto;
+  min-height: 400px;
+  display: grid;
+  grid-template-columns: minmax(260px,.72fr) minmax(0,1.28fr);
+  align-items: center;
+  gap: 45px;
+  padding: 44px 0;
+}
+.gestage-home .feature-copy {
+  max-width: 350px;
+  position: relative;
+  isolation: isolate;
+}
+.gestage-home .feature-number {
+  font: 400 48px/.98 var(--mono);
+  letter-spacing: -.085em;
+  color: #c5c5c9;
+  display: block;
+  margin-bottom: 18px;
+}
+.gestage-home .feature-copy h2 {
+  font-weight: 610;
+  font-size: clamp(24px,2.45vw,34px);
+  color: #161618;
+  letter-spacing: -.045em;
+  line-height: 1.23;
+  white-space: pre-line;
+  margin: 0 0 15px;
+  word-break: normal;
+  line-break: strict;
+}
+.gestage-home .feature-copy p {
+  font-size: 15px;
+  color: #535357;
+  line-height: 1.9;
+  margin: 0;
+  max-width: 330px;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+.gestage-home .feature-media {
+  width: 100%;
+  max-width: 507px;
+  justify-self: center;
+  perspective: 1350px;
+  perspective-origin: 50% 50%;
+  position: relative;
+}
+.gestage-home .feature-window {
+  animation: none;
+  position: relative;
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  background: #f7f7f8;
+  box-shadow: 0 16px 35px -23px #26262f55,0 3px 8px #00000009;
+  transition: none;
+}
+.gestage-home .feature-presentation {
+  position: relative;
+  overflow: hidden;
+}
+.gestage-home .feature-window .window-top,.gestage-home .feature-window .window-bottom {
+  height: 22px;
+}
+.gestage-home .feature-window .window-bottom {
+  height: 26px;
+}
+.gestage-home .feature-window .tools {
+  gap: 8px;
+}
+.gestage-home .feature-window .tools>span {
+  display: flex;
+  align-items: center;
+}
+.gestage-home .feature-window .window-bottom>span {
+  display: grid;
+  place-items: center;
+}
+.gestage-home .feature-window .page-nav {
+  position: relative;
+  white-space: nowrap;
+}
+.gestage-home .page-index-new {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gestage-home .feature-window .page-index {
+  font-variant-numeric: tabular-nums;
+}
+.gestage-home .demo-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10% 9%;
+  background: #fff;
+}
+.gestage-home .demo-slide h3 {
+  color: #101012;
+  font-weight: 650;
+  letter-spacing: -.06em;
+  line-height: 1.07;
+  font-size: clamp(27px,3.15vw,40px);
+  margin: 9px 0 16px;
+}
+.gestage-home .demo-slide p {
+  color: #68686b;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 11px 0 0;
+}
+.gestage-home .demo-slide .eyebrow {
+  font-size: 10px;
+  letter-spacing: .10em;
+  color: #737378;
+}
+.gestage-home .demo-slide .slide-rule {
+  width: 30px;
+  height: 2.5px;
+}
+.gestage-home .demo-clock {
+  position: absolute;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  left: 0;
+  top: 0;
+}
+.gestage-home.motion-enhanced .feature-section:not(.appeared) .feature-copy {
+  opacity: 0;
+  transform: translateY(13px);
+}
+.gestage-home.motion-enhanced .feature-section:not(.appeared) .feature-window {
+  opacity: 0;
+  transform: translate3d(0,23px,-125px) rotateX(9deg) rotateY(-6deg);
+}
+.gestage-home .demo-started .demo-clock {
+  animation: gestage-home-playClock var(--demo-time) linear both;
+}
+@keyframes gestage-home-playClock {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(1px);
+  }
+}
+/* 01 / Point. Small, functional red point in the same slide frame. */
+.gestage-home .point-slide {
+  padding: 8% 9%;
+  justify-content: flex-start;
+}
+.gestage-home .point-slide h3 {
+  margin: 10px 0 8px;
+}
+.gestage-home .demo-chart {
+  width: 66%;
+  align-self: flex-end;
+  position: relative;
+  margin-top: 2px;
+}
+.gestage-home .chart-caption {
+  font-size: 10px;
+  color: #737378;
+}
+.gestage-home .chart-bars {
+  height: 89px;
+  display: flex;
+  align-items: flex-end;
+  gap: 13px;
+  padding-bottom: 17px;
+  position: relative;
+}
+.gestage-home .chart-bars:after {
+  content: "";
+  height: 1px;
+  background: #dedee1;
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+}
+.gestage-home .chart-bars>div {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+}
+.gestage-home .chart-bars i {
+  width: 100%;
+  height: var(--h);
+  background: #d1d1d4;
+  border-radius: 4px 4px 0 0;
+}
+.gestage-home .chart-bars>div:nth-child(3) i {
+  background: #a1a1a6;
+}
+.gestage-home .chart-bars i.chart-target {
+  background: #9b9ba1;
+}
+.gestage-home .chart-bars span {
+  position: absolute;
+  bottom: -14px;
+  font-size: 9px;
+  color: #69696e;
+}
+.gestage-home .laser-point,.gestage-home .laser-ring {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  left: 22%;
+  top: 65%;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 9px #ef233c60;
+  z-index: 3;
+  opacity: 0;
+}
+.gestage-home .laser-ring {
+  left: 85%;
+  top: 57%;
+  width: 28px;
+  height: 28px;
+  box-shadow: none;
+  border: 1px solid var(--red);
+  background: none;
+  opacity: 0;
+}
+/* 02 / Swipe. Keep browser frame and toolbar still; only the slide changes. */
+.gestage-home .page-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 800px;
+}
+.gestage-home .page-first,.gestage-home .page-second {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+.gestage-home .page-first {
+  z-index: 2;
+  transform: none;
+}
+.gestage-home .page-second {
+  z-index: 1;
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.gestage-home .gesture-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: absolute;
+  left: 18%;
+  top: 77%;
+  z-index: 3;
+  opacity: 0;
+}
+.gestage-home .gesture-line i {
+  width: 5px;
+  height: 5px;
+  background: var(--red);
+  border-radius: 50%;
+  opacity: .22;
+}
+.gestage-home .gesture-line i:nth-child(2) {
+  opacity: .45;
+}
+.gestage-home .gesture-line i:nth-child(3) {
+  opacity: .7;
+}
+.gestage-home .gesture-line span {
+  background: var(--red);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 8px #ef233c55;
+}
+.gestage-home .feature-section[data-feature=swipe].demo-started .hand-tool {
+  animation: gestage-home-toolSequence var(--demo-time) ease both;
+}
+.gestage-home .feature-section[data-feature=swipe].demo-started .page-index {
+  animation: gestage-home-oldNumber var(--demo-time) linear both;
+}
+.gestage-home .feature-section[data-feature=swipe].demo-started .page-index-new {
+  animation: gestage-home-newNumber var(--demo-time) linear both;
+}
+@keyframes gestage-home-toolSequence {
+  0%,10%,100% {
+    color: #77777c;
+  }
+  18%,48% {
+    color: var(--red);
+  }
+  65% {
+    color: #77777c;
+  }
+}
+@keyframes gestage-home-oldNumber {
+  0%,54% {
+    opacity: 1;
+  }
+  55%,100% {
+    opacity: 0;
+  }
+}
+@keyframes gestage-home-newNumber {
+  0%,54% {
+    opacity: 0;
+  }
+  55%,100% {
+    opacity: 1;
+  }
+}
+/* 03 / Voice. The word and underline change, not the slide. */
+.gestage-home .voice-slide h3 {
+  font-size: clamp(28px,3.15vw,40px);
+}
+.gestage-home .spoken {
+  font-style: normal;
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 80%;
+}
+.gestage-home .spoken:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  background: var(--red);
+  border-radius: 4px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.gestage-home .wave-tools {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 16px;
+}
+.gestage-home .wave-tools i {
+  width: 2px;
+  height: 3px;
+  background: #c7c7ca;
+  border-radius: 2px;
+}
+.gestage-home .speech-chip {
+  position: absolute;
+  left: 19%;
+  top: 83%;
+  padding: 3px 9px;
+  border-radius: 13px;
+  border: 1px solid #f7d5d9;
+  background: #fff4f6;
+  color: var(--red);
+  font: 11px var(--mono);
+  opacity: 0;
+  box-shadow: 0 3px 12px #ef233c0b;
+  z-index: 4;
+}
+.gestage-home .feature-section[data-feature=voice].demo-started .mic-tool {
+  animation: gestage-home-toolSequence var(--demo-time) ease both;
+}
+.gestage-home .demo-started .wave-tools i {
+  animation: gestage-home-waveSequence 2s calc(var(--i)*.055s) linear both;
+}
+@keyframes gestage-home-waveSequence {
+  0%,100% {
+    height: 3px;
+    background: #c7c7ca;
+  }
+  13%,37%,61% {
+    height: var(--w);
+    background: var(--red);
+  }
+  25%,49%,76% {
+    height: 4px;
+    background: var(--red);
+  }
+}
+/* 04 / Join. QR remains on the slide, with a single scan and confirmation. */
+.gestage-home .join-slide {
+  padding: 9%;
+}
+.gestage-home .qr-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 19px;
+}
+.gestage-home .qr-content h3 {
+  margin: 10px 0 15px;
+}
+.gestage-home .qr-group {
+  width: 31%;
+  max-width: 118px;
+  position: relative;
+}
+.gestage-home .sample-qr {
+  display: grid;
+  grid-template-columns: repeat(21,minmax(0,1fr));
+  grid-template-rows: repeat(21,minmax(0,1fr));
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e5e5e6;
+  border-radius: 3px;
+}
+.gestage-home .sample-qr i.ink {
+  background: #171719;
+}
+.gestage-home .qr-group small {
+  display: block;
+  text-align: center;
+  font-size: 9px;
+  color: #77777b;
+  margin-top: 3px;
+}
+.gestage-home .qr-beam {
+  position: absolute;
+  height: 1.5px;
+  left: 5px;
+  right: 5px;
+  top: 5%;
+  background: var(--red);
+  box-shadow: 0 0 8px #ef233c70;
+  opacity: 0;
+}
+.gestage-home .qr-outline {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  right: -3px;
+  aspect-ratio: 1;
+  border: 1px solid var(--red);
+  border-radius: 5px;
+  opacity: 0;
+}
+.gestage-home .join-toast {
+  position: absolute;
+  right: 5%;
+  bottom: 8%;
+  padding: 6px 11px 6px 8px;
+  background: #fff;
+  border: 1px solid #e6e6e8;
+  box-shadow: 0 4px 16px #0000000b;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #38383b;
+  font-size: 11px;
+  border-radius: 7px;
+  opacity: 0;
+  transform: translateY(5px);
+}
+.gestage-home .join-ok {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+}
+.gestage-home .demo-started .qr-outline {
+  animation: gestage-home-qrFocus var(--demo-time) var(--ease) both;
+}
+@keyframes gestage-home-qrFocus {
+  0%,6% {
+    opacity: 0;
+  }
+  15%,56% {
+    opacity: .7;
+  }
+  68%,100% {
+    opacity: 0;
+  }
+}
+/* 05 / Reactions stay within the presentation window. */
+.gestage-home .reaction-cloud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gestage-home .reaction-cloud>span {
+  position: absolute;
+  right: 12%;
+  bottom: 15%;
+  width: 22px;
+  height: 22px;
+  color: var(--red);
+  opacity: 0;
+  transform: translateY(8px) scale(.75);
+}
+.gestage-home .reaction-cloud .float-clap {
+  right: 21%;
+  bottom: 13%;
+  width: 26px;
+  height: 26px;
+}
+.gestage-home .reaction-cloud .second {
+  right: 8%;
+  bottom: 16%;
+  width: 16px;
+  height: 16px;
+}
+.gestage-home .reaction-cloud svg,.gestage-home .reaction-summary svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gestage-home .reaction-summary {
+  position: absolute;
+  right: 6%;
+  bottom: 7%;
+  display: flex;
+  gap: 8px;
+  color: var(--red);
+  align-items: center;
+  opacity: 0;
+  transform: translateY(4px);
+}
+.gestage-home .reaction-summary span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font: 11px var(--mono);
+}
+.gestage-home .reaction-summary b {
+  font-weight: 400;
+  color: #636367;
+}
+.gestage-home .reaction-summary svg {
+  width: 15px;
+  height: 15px;
+}
+.gestage-home .demo-started .reaction-summary {
+  animation: gestage-home-summarySequence var(--demo-time) var(--ease) both;
+}
+@keyframes gestage-home-summarySequence {
+  0%,62% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  78%,100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* One-time animation: all timelines pause in unison when the section is
+   outside the reading focus. Completion is preserved by fill-mode:both. */
+.gestage-home .demo-started .anim,.gestage-home .demo-started .chart-target,.gestage-home .demo-started .spoken:after,.gestage-home .demo-started .page-index {
+  animation-play-state: paused;
+}
+.gestage-home .demo-started.demo-running .anim,.gestage-home .demo-started.demo-running .chart-target,.gestage-home .demo-started.demo-running .spoken:after,.gestage-home .demo-started.demo-running .page-index {
+  animation-play-state: running;
+}
+.gestage-home .demo-started.demo-finished .anim,.gestage-home .demo-started.demo-finished .chart-target,.gestage-home .demo-started.demo-finished .spoken:after,.gestage-home .demo-started.demo-finished .page-index {
+  animation-play-state: running;
+}
+.gestage-home.inactive .anim,.gestage-home.inactive .chart-target,.gestage-home.inactive .spoken:after,.gestage-home.inactive .page-index {
+  animation-play-state: paused!important;
+}
+.gestage-home .ending {
+  padding: 68px 0 72px;
+}
+@media(min-width:701px) and (max-width:1040px) {
+  .gestage-home .feature-inner {
+    grid-template-columns: minmax(215px,.7fr) minmax(0,1.3fr);
+    gap: 27px;
+    padding: 40px 0;
+    min-height: 350px;
+  }
+  .gestage-home .feature-copy h2 {
+    font-size: clamp(23px,2.6vw,30px);
+  }
+  .gestage-home .feature-media {
+    max-width: 485px;
+  }
+  .gestage-home .chart-bars {
+    height: 73px;
+    gap: 9px;
+  }
+  .gestage-home .demo-slide .eyebrow {
+    font-size: 8px;
+  }
+  .gestage-home .demo-slide h3 {
+    font-size: clamp(24px,3.4vw,36px);
+  }
+}
+@media(max-width:700px) {
+  .gestage-home .hero {
+    padding-bottom: 46px;
+  }
+  .gestage-home .feature-inner {
+    width: calc(100% - 36px);
+    padding: 35px 0 36px;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 23px;
+  }
+  .gestage-home .feature-copy {
+    display: grid;
+    grid-template-columns: 43px minmax(0,1fr);
+    column-gap: 12px;
+    row-gap: 8px;
+    max-width: none;
+  }
+  .gestage-home .feature-number {
+    font-size: 35px;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    margin: 0;
+    align-self: start;
+  }
+  .gestage-home .feature-copy h2 {
+    font-size: 25px;
+    grid-column: 2;
+    margin: 0;
+  }
+  .gestage-home .feature-section[data-feature=swipe] .feature-copy h2 {
+    white-space: normal;
+  }
+  .gestage-home .feature-copy p {
+    grid-column: 2;
+    font-size: 14px;
+    max-width: none;
+    line-height: 1.8;
+  }
+  .gestage-home .feature-media {
+    width: 94%;
+    max-width: 480px;
+  }
+  .gestage-home .feature-window {
+    padding: 7px;
+  }
+  .gestage-home .feature-window .window-top,.gestage-home .feature-window .window-bottom {
+    height: 20px;
+  }
+  .gestage-home .demo-slide h3 {
+    font-size: clamp(25px,6.4vw,38px);
+    margin-bottom: 11px;
+  }
+  .gestage-home .demo-slide .eyebrow {
+    font-size: 8px;
+  }
+  .gestage-home .demo-slide p {
+    font-size: 10px;
+  }
+  .gestage-home .point-slide {
+    padding: 7% 9%;
+  }
+  .gestage-home .chart-bars {
+    height: 65px;
+    gap: 8px;
+  }
+  .gestage-home .chart-caption {
+    font-size: 8px;
+  }
+  .gestage-home .chart-bars span {
+    font-size: 8px;
+  }
+  .gestage-home .qr-content {
+    gap: 12px;
+  }
+  .gestage-home .qr-group {
+    width: 32%;
+    max-width: 100px;
+  }
+  .gestage-home .reaction-cloud>span {
+    width: 19px;
+    height: 19px;
+  }
+  .gestage-home .reaction-cloud .float-clap {
+    width: 22px;
+    height: 22px;
+  }
+  .gestage-home .join-toast {
+    font-size: 9px;
+    bottom: 5%;
+  }
+  .gestage-home .ending {
+    padding: 49px 0 54px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gestage-home .feature-copy,.gestage-home .feature-window {
+    opacity: 1!important;
+    transform: none!important;
+    animation: none!important;
+  }
+  .gestage-home .laser-point {
+    opacity: 1;
+    left: 85%;
+    top: 57%;
+  }
+  .gestage-home .chart-bars i.chart-target {
+    background: var(--red);
+  }
+  .gestage-home .page-first {
+    display: none;
+  }
+  .gestage-home .page-second {
+    opacity: 1;
+    transform: none;
+  }
+  .gestage-home .page-index {
+    opacity: 0;
+  }
+  .gestage-home .page-index-new {
+    opacity: 1;
+  }
+  .gestage-home .spoken {
+    color: var(--red);
+  }
+  .gestage-home .spoken:after {
+    transform: none;
+  }
+  .gestage-home .join-toast,.gestage-home .reaction-summary {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The point remains identifiable even on the highlighted red bar. */
+.gestage-home .laser-point {
+  border: 1.5px solid #fff;
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 1px #ef233c,0 0 9px #ef233c55;
+}
+/* Refined version: the approved layout, with more exact alignment,
+   one coherent example deck and restrained surface treatment. */
+.gestage-home {
+  --refined-ease: cubic-bezier(.20,.72,.22,1);
+  --settle-ease: cubic-bezier(.16,.76,.24,1);
+  --refined-line: #e3e3e6;
+}
+.gestage-home {
+  isolation: isolate;
+}
+.gestage-home .header-shell {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  border-bottom: 1px solid transparent;
+  transition: background-color .28s ease,border-color .28s ease,box-shadow .28s ease;
+  isolation: isolate;
+}
+.gestage-home .header {
+  height: 78px;
+  border-bottom: 1px solid var(--line);
+  transition: border-color .28s;
+  max-width: var(--width);
+}
+.gestage-home .header-shell.is-scrolled {
+  background: rgba(255,255,255,.83);
+  border-color: #dedee3;
+  box-shadow: 0 4px 16px #27273306;
+  backdrop-filter: saturate(1.15) blur(18px);
+  -webkit-backdrop-filter: saturate(1.15) blur(18px);
+}
+.gestage-home .header-shell.is-scrolled .header {
+  border-bottom-color: transparent;
+}
+.gestage-home .header-actions .btn {
+  transition: background-color .18s,border-color .18s,box-shadow .18s;
+  min-height: 39px;
+}
+.gestage-home .header-actions .btn:hover {
+  filter: none;
+  background: #f5f5f6;
+  border-color: #c4c4c9;
+}
+.gestage-home .header-actions .primary:hover {
+  background: #343437;
+  border-color: #343437;
+}
+.gestage-home .language button {
+  padding: 8px 5px;
+}
+.gestage-home .header-actions .btn:active {
+  transform: translateY(1px);
+}
+/* Identical desktop gutters for the header, hero, feature copy and footer.
+   Align the right edges of both presentation frame sizes. */
+.gestage-home .hero {
+  padding-top: 78px;
+  padding-bottom: 78px;
+}
+.gestage-home .feature-inner {
+  grid-template-columns: minmax(245px,.72fr) minmax(0,1.28fr);
+  column-gap: 45px;
+  min-height: 424px;
+  padding: 43px 0;
+}
+.gestage-home .feature-media {
+  justify-self: end;
+  max-width: 507px;
+}
+.gestage-home .feature-number {
+  font-size: 46px;
+  letter-spacing: -.085em;
+  margin-bottom: 17px;
+}
+.gestage-home .feature-copy h2 {
+  margin-bottom: 13px;
+  line-height: 1.25;
+}
+.gestage-home .feature-copy p {
+  font-size: 15px;
+  line-height: 1.9;
+  max-width: 330px;
+}
+.gestage-home .feature-section:nth-child(even) {
+  background: #f6f6f7;
+}
+.gestage-home .feature-section:first-child {
+  border-top: 1px solid #f1f1f3;
+}
+.gestage-home .unified-features {
+  border-top: 1px solid #e9e9eb;
+}
+.gestage-home .ending {
+  padding: 72px 0 75px;
+}
+.gestage-home .window {
+  background: linear-gradient(145deg,rgba(255,255,255,.98) 1%,rgba(247,247,249,.91) 55%,rgba(238,238,241,.94) 100%);
+  border: 1px solid #dddde1;
+  box-shadow: 0 18px 39px -26px #28283751,0 3px 8px #00000008,inset 0 1px 1px #fff;
+  position: relative;
+}
+.gestage-home .window::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#fff 22%,#fff 65%,transparent);
+  pointer-events: none;
+}
+.gestage-home .presentation {
+  background: #fff;
+  border: 1px solid #e2e2e5;
+  box-shadow: 0 0 0 1px #ffffff42;
+}
+.gestage-home .window-top,.gestage-home .window-bottom {
+  color: #747479;
+}
+.gestage-home .window-top .dots i {
+  background: linear-gradient(180deg,#d1d1d4,#c5c5cb);
+  box-shadow: inset 0 1px 1px #00000009;
+}
+.gestage-home .feature-window .window-top,.gestage-home .feature-window .window-bottom {
+  font-size: 10px;
+}
+.gestage-home .demo-slide .eyebrow {
+  font-size: 9px;
+  letter-spacing: .105em;
+  font-weight: 500;
+}
+.gestage-home .demo-slide h3 {
+  letter-spacing: -.058em;
+}
+.gestage-home .chart-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.gestage-home .chart-sample {
+  font-size: 8px;
+  color: #8b8b90;
+  white-space: nowrap;
+}
+.gestage-home .chart-bars i {
+  border-radius: 4px 4px 0 0;
+}
+.gestage-home .page-first h3,.gestage-home .page-second h3 {
+  font-size: clamp(27px,2.98vw,39px);
+}
+/* Unified entrance choreography. Copy starts first, then the screen.
+   The demo begins only after the surface has settled. */
+.gestage-home.motion-enhanced .feature-section:not(.appeared) .feature-copy {
+  opacity: 0;
+  transform: translateY(11px);
+}
+.gestage-home.motion-enhanced .feature-section:not(.appeared) .feature-window {
+  opacity: 0;
+  transform: translate3d(0,19px,-105px) rotateX(7deg) rotateY(-4deg);
+}
+.gestage-home.motion-enhanced .feature-section.appeared .feature-copy {
+  animation: gestage-home-refinedCopy .6s var(--refined-ease) both;
+}
+.gestage-home.motion-enhanced .feature-section.appeared .feature-window {
+  animation: gestage-home-refinedScreen .92s .20s var(--settle-ease) both;
+}
+@keyframes gestage-home-refinedCopy {
+  0% {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gestage-home-refinedScreen {
+  0% {
+    opacity: 0;
+    transform: translate3d(0,19px,-105px) rotateX(7deg) rotateY(-4deg);
+    box-shadow: 0 2px 6px -6px #00000005;
+  }
+  45% {
+    opacity: .86;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0,0,0) rotateX(0) rotateY(0);
+    box-shadow: 0 18px 39px -26px #28283751,0 3px 8px #00000008,inset 0 1px 1px #fff;
+  }
+}
+/* Each feature's movement has its own cadence, but no additional looping. */
+.gestage-home .demo-started .laser-point {
+  animation: gestage-home-polishedPoint var(--demo-time) cubic-bezier(.35,0,.23,1) both;
+}
+.gestage-home .demo-started .laser-ring {
+  animation: gestage-home-polishedRing var(--demo-time) var(--refined-ease) both;
+}
+.gestage-home .demo-started .chart-target {
+  animation: gestage-home-polishedBar var(--demo-time) ease-in-out both;
+}
+@keyframes gestage-home-polishedPoint {
+  0%,7% {
+    opacity: 0;
+    left: 23%;
+    top: 69%;
+    scale: .8;
+  }
+  15% {
+    opacity: 1;
+    left: 23%;
+    top: 69%;
+    scale: 1;
+  }
+  30% {
+    left: 42%;
+    top: 48%;
+  }
+  45% {
+    left: 63%;
+    top: 34%;
+  }
+  64% {
+    left: 85%;
+    top: 57%;
+    scale: 1;
+  }
+  75%,100% {
+    left: 85%;
+    top: 57%;
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes gestage-home-polishedRing {
+  0%,60% {
+    opacity: 0;
+    scale: .55;
+  }
+  70% {
+    opacity: .50;
+    scale: .8;
+  }
+  90%,100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+@keyframes gestage-home-polishedBar {
+  0%,58% {
+    background: #9b9ba1;
+  }
+  76%,100% {
+    background: #ef233c;
+  }
+}
+.gestage-home .demo-started .gesture-line {
+  animation: gestage-home-polishedGesture var(--demo-time) var(--settle-ease) both;
+}
+.gestage-home .demo-started .page-first {
+  animation: gestage-home-polishedOut var(--demo-time) cubic-bezier(.70,0,.25,1) both;
+}
+.gestage-home .demo-started .page-second {
+  animation: gestage-home-polishedIn var(--demo-time) cubic-bezier(.70,0,.25,1) both;
+}
+@keyframes gestage-home-polishedGesture {
+  0%,6% {
+    opacity: 0;
+    left: 18%;
+    transform: scale(.85);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 1;
+    left: 65%;
+    transform: scale(1);
+  }
+  47%,100% {
+    opacity: 0;
+    left: 70%;
+    transform: scale(.9);
+  }
+}
+@keyframes gestage-home-polishedOut {
+  0%,35% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  72%,100% {
+    opacity: 1;
+    transform: translateX(104%);
+  }
+}
+@keyframes gestage-home-polishedIn {
+  0%,35% {
+    transform: translateX(-104%);
+    opacity: 1;
+  }
+  72%,100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.gestage-home .demo-started .speech-chip {
+  animation: gestage-home-polishedWordTravel var(--demo-time) var(--settle-ease) both;
+}
+.gestage-home .demo-started .spoken {
+  animation: gestage-home-polishedWord var(--demo-time) var(--settle-ease) both;
+}
+.gestage-home .demo-started .spoken:after {
+  animation: gestage-home-polishedUnderline var(--demo-time) var(--settle-ease) both;
+}
+@keyframes gestage-home-polishedWordTravel {
+  0%,10% {
+    opacity: 0;
+    left: 18%;
+    top: 83%;
+    scale: .88;
+  }
+  20% {
+    opacity: 1;
+    left: 18%;
+    top: 83%;
+    scale: 1;
+  }
+  42% {
+    opacity: 1;
+    left: 55%;
+    top: 44%;
+    scale: .88;
+  }
+  51% {
+    opacity: 1;
+    left: 65%;
+    top: 36%;
+    scale: .74;
+  }
+  58%,100% {
+    opacity: 0;
+    left: 65%;
+    top: 36%;
+    scale: .4;
+  }
+}
+@keyframes gestage-home-polishedWord {
+  0%,48% {
+    transform: none;
+    color: #101012;
+  }
+  70%,100% {
+    transform: scale(1.055);
+    color: var(--red);
+  }
+}
+@keyframes gestage-home-polishedUnderline {
+  0%,50% {
+    transform: scaleX(0);
+  }
+  76%,100% {
+    transform: scaleX(1);
+  }
+}
+.gestage-home .demo-started .qr-beam {
+  animation: gestage-home-polishedScan var(--demo-time) cubic-bezier(.42,0,.3,1) both;
+}
+.gestage-home .demo-started .join-toast {
+  animation: gestage-home-polishedNotice var(--demo-time) var(--settle-ease) both;
+}
+@keyframes gestage-home-polishedScan {
+  0%,8% {
+    top: 5%;
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+    top: 5%;
+  }
+  55% {
+    top: 83%;
+    opacity: 1;
+  }
+  65%,100% {
+    top: 83%;
+    opacity: 0;
+  }
+}
+@keyframes gestage-home-polishedNotice {
+  0%,58% {
+    opacity: 0;
+    transform: translate3d(0,7px,0) scale(.98);
+  }
+  78%,100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gestage-home .demo-started .float-heart {
+  animation: gestage-home-polishedHeart var(--demo-time) var(--settle-ease) both;
+}
+.gestage-home .demo-started .float-clap {
+  animation: gestage-home-polishedClap var(--demo-time) var(--settle-ease) both;
+}
+.gestage-home .demo-started .float-heart.second {
+  animation: gestage-home-polishedSecond var(--demo-time) var(--settle-ease) both;
+}
+@keyframes gestage-home-polishedHeart {
+  0%,12% {
+    opacity: 0;
+    transform: translateY(8px) scale(.82);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  58% {
+    opacity: .75;
+    transform: translate(-16px,-49px) scale(1.08);
+  }
+  86%,100% {
+    opacity: 0;
+    transform: translate(-20px,-85px) scale(.97);
+  }
+}
+@keyframes gestage-home-polishedClap {
+  0%,29% {
+    opacity: 0;
+    transform: translateY(8px) scale(.82);
+  }
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  77% {
+    opacity: .65;
+    transform: translate(-10px,-48px) scale(1.04);
+  }
+  98%,100% {
+    opacity: 0;
+    transform: translate(-16px,-80px) scale(.97);
+  }
+}
+@keyframes gestage-home-polishedSecond {
+  0%,44% {
+    opacity: 0;
+    transform: translateY(8px) scale(.82);
+  }
+  54% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: .6;
+    transform: translate(5px,-47px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(7px,-70px) scale(.97);
+  }
+}
+/* Override every shorthand's default playback state: one active timeline. */
+.gestage-home .demo-started .anim,.gestage-home .demo-started .chart-target,.gestage-home .demo-started .spoken:after,.gestage-home .demo-started .page-index {
+  animation-play-state: paused;
+}
+.gestage-home .demo-started.demo-running .anim,.gestage-home .demo-started.demo-running .chart-target,.gestage-home .demo-started.demo-running .spoken:after,.gestage-home .demo-started.demo-running .page-index,.gestage-home .demo-started.demo-finished .anim,.gestage-home .demo-started.demo-finished .chart-target,.gestage-home .demo-started.demo-finished .spoken:after,.gestage-home .demo-started.demo-finished .page-index {
+  animation-play-state: running;
+}
+.gestage-home.inactive .anim,.gestage-home.inactive .chart-target,.gestage-home.inactive .spoken:after,.gestage-home.inactive .page-index {
+  animation-play-state: paused!important;
+}
+@media(min-width:701px) and (max-width:1040px) {
+  .gestage-home .feature-inner {
+    grid-template-columns: minmax(210px,.7fr) minmax(0,1.3fr);
+    column-gap: 27px;
+    padding: 38px 0;
+    min-height: 340px;
+  }
+  .gestage-home .feature-media {
+    max-width: 485px;
+  }
+  .gestage-home .page-first h3,.gestage-home .page-second h3 {
+    font-size: clamp(21px,3.1vw,34px);
+  }
+}
+@media(max-width:700px) {
+  .gestage-home .header {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: 43px 43px;
+    gap: 3px 9px;
+    height: auto;
+    padding: 7px 0 10px;
+    align-items: center;
+    width: calc(100% - 36px);
+  }
+  .gestage-home .brand {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    justify-self: start;
+  }
+  .gestage-home .brand img {
+    width: 111px;
+  }
+  .gestage-home .header-actions {
+    display: contents;
+  }
+  .gestage-home .language {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    gap: 6px;
+    font-size: 12px;
+    margin-right: 0;
+  }
+  .gestage-home .language button {
+    padding: 9px 5px;
+  }
+  .gestage-home .header-actions .btn {
+    min-height: 41px;
+    font-size: 13px;
+    padding: 9px 7px;
+    border-radius: 25px;
+    width: 100%;
+  }
+  .gestage-home .header-actions .secondary {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .gestage-home .header-actions .primary {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .gestage-home .hero {
+    padding: 45px 0 42px;
+    gap: 28px;
+  }
+  .gestage-home .hero-copy h1 {
+    font-size: clamp(46px,11.5vw,60px);
+  }
+  .gestage-home .hero-copy p {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .gestage-home .feature-inner {
+    grid-template-columns: minmax(0,1fr);
+    gap: 22px;
+    min-height: 0;
+    padding: 33px 0 35px;
+  }
+  .gestage-home .feature-media {
+    width: 95%;
+    max-width: 480px;
+    justify-self: center;
+  }
+  .gestage-home .feature-copy {
+    grid-template-columns: 43px minmax(0,1fr);
+    row-gap: 7px;
+  }
+  .gestage-home .feature-copy h2 {
+    margin: 0;
+    font-size: 25px;
+    line-height: 1.25;
+  }
+  .gestage-home .feature-number {
+    font-size: 35px;
+    margin: 0;
+  }
+  .gestage-home .feature-copy p {
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: none;
+  }
+  .gestage-home .demo-slide .eyebrow {
+    font-size: clamp(6.8px,2vw,9px);
+  }
+  .gestage-home .demo-slide h3,.gestage-home .page-first h3,.gestage-home .page-second h3 {
+    font-size: clamp(21px,6vw,35px);
+  }
+  .gestage-home .chart-caption {
+    font-size: 8px;
+    gap: 4px;
+  }
+  .gestage-home .chart-sample {
+    font-size: 7px;
+  }
+  .gestage-home .feature-window .window-top,.gestage-home .feature-window .window-bottom {
+    font-size: 8px;
+  }
+  .gestage-home .window {
+    box-shadow: 0 15px 32px -24px #28283751,0 2px 5px #00000008,inset 0 1px 1px #fff;
+  }
+  .gestage-home .ending {
+    padding: 55px 0 56px;
+  }
+}
+@media(max-width:365px) {
+  .gestage-home .header {
+    width: calc(100% - 28px);
+  }
+  .gestage-home .hero,.gestage-home .feature-inner,.gestage-home .ending {
+    width: calc(100% - 28px);
+  }
+  .gestage-home .feature-copy h2 {
+    font-size: 23px;
+  }
+  .gestage-home .feature-copy p {
+    font-size: 14px;
+  }
+  .gestage-home .chart-bars {
+    height: 61px;
+  }
+  .gestage-home .chart-sample {
+    display: none;
+  }
+  .gestage-home .join-toast {
+    font-size: 9px;
+    right: 4%;
+    bottom: 5%;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gestage-home .header-shell,.gestage-home .header {
+    transition: none!important;
+  }
+  .gestage-home.motion-enhanced .feature-section .feature-copy,.gestage-home.motion-enhanced .feature-section .feature-window {
+    opacity: 1!important;
+    transform: none!important;
+    animation: none!important;
+  }
+}
+/* Preserve Japanese phrase boundaries on compact displays. */
+@media(max-width:700px) {
+  .gestage-home[lang="ja"] .feature-section[data-feature=swipe] .feature-copy h2 {
+    white-space: pre-line;
+  }
+}
+/* A more expressive typography treatment, without changing the approved
+   slide design, rhythm, section layout, or motion choreography. */
+.gestage-home {
+  --display-font: "DM Sans", Inter, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+}
+.gestage-home .hero-copy h1,
+.gestage-home .ending h2 {
+  font-family: var(--display-font);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  color: #101012;
+}
+.gestage-home .hero-copy h1 {
+  line-height: 1.025;
+}
+.gestage-home .feature-number {
+  font-family: var(--display-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 70px;
+  font-weight: 900;
+  line-height: .94;
+  letter-spacing: -.055em;
+  color: #a1a1a6;
+  margin-bottom: 16px;
+}
+.gestage-home .feature-copy h2 {
+  font-family: var(--display-font);
+  font-weight: 850;
+  font-size: clamp(26px, 2.8vw, 36px);
+  line-height: 1.22;
+  letter-spacing: -.048em;
+  color: #111113;
+  margin-bottom: 14px;
+}
+.gestage-home .header-actions .btn {
+  font-weight: 650;
+}
+@media (min-width: 701px) and (max-width: 1040px) {
+  .gestage-home .feature-number {
+    font-size: 60px;
+  }
+  .gestage-home .feature-copy h2 {
+    font-size: clamp(25px, 2.8vw, 34px);
+  }
+}
+@media (max-width: 700px) {
+  .gestage-home .hero-copy h1 {
+    font-size: clamp(46px, 11.5vw, 60px);
+  }
+  .gestage-home .feature-copy {
+    grid-template-columns: 53px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .gestage-home .feature-number {
+    font-size: 44px;
+    margin: 0;
+    line-height: 1;
+  }
+  .gestage-home .feature-copy h2 {
+    font-size: 25px;
+    margin: 0;
+    line-height: 1.24;
+  }
+}
+@media (max-width: 365px) {
+  .gestage-home .feature-copy {
+    grid-template-columns: 47px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  .gestage-home .feature-number {
+    font-size: 39px;
+  }
+  .gestage-home .feature-copy h2 {
+    font-size: 23px;
+  }
+}
+
+/* Real navigation on the landing page. The rest of the application keeps the
+   shared header and footer; account access is retained unobtrusively here. */
+.gestage-home .home-footer {
+  width: calc(100% - 76px);
+  max-width: var(--width);
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+  color: #656569;
+  font-size: 12px;
+}
+.gestage-home .home-footer img { width: 96px; height: auto; }
+.gestage-home .home-footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.gestage-home .home-footer-links button { padding: 0; border: 0; background: transparent; color: inherit; }
+.gestage-home .home-footer-links a:hover,
+.gestage-home .home-footer-links button:hover { text-decoration: underline; }
+.gestage-home .page-nav { position: relative; white-space: nowrap; }
+.gestage-home .hero-page-first { animation: gestage-home-heroPageFirst 12.6s infinite linear; }
+.gestage-home .hero-page-second {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: gestage-home-heroPageSecond 12.6s infinite linear;
+}
+@keyframes gestage-home-heroPageFirst {
+  0%, 44%, 94%, 100% { opacity: 1; }
+  45%, 93% { opacity: 0; }
+}
+@keyframes gestage-home-heroPageSecond {
+  0%, 44%, 94%, 100% { opacity: 0; }
+  45%, 93% { opacity: 1; }
+}
+.gestage-home.hero-offscreen .hero-slide,
+.gestage-home.hero-offscreen .hero-slide em,
+.gestage-home.hero-offscreen .hero-red-point,
+.gestage-home.hero-offscreen .hero-page-first,
+.gestage-home.hero-offscreen .hero-page-second { animation-play-state: paused; }
+.gestage-home .brand img { height: auto; }
+
+@media (max-width: 700px) {
+  .gestage-home .home-footer { width: calc(100% - 36px); }
+  .gestage-home .home-footer-links { width: 100%; order: 1; }
+}
+@media (max-width: 365px) {
+  .gestage-home .home-footer { width: calc(100% - 28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gestage-home *, .gestage-home *::before, .gestage-home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .gestage-home .hero-slide-a { opacity: 1; transform: none; }
+  .gestage-home .hero-slide-b, .gestage-home .hero-page-second { display: none; }
+  .gestage-home .hero-page-first { opacity: 1; }
+  .gestage-home .feature-section:not([data-feature=swipe]) .page-index { opacity: 1; }
+  .gestage-home .feature-section[data-feature=swipe] .page-index { opacity: 0; }
+  .gestage-home .page-second { opacity: 1; transform: none; }
+}

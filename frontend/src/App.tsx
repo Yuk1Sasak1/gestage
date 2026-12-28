@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import { Routes, Route } from "react-router-dom"
+import { Routes, Route, useLocation } from "react-router-dom"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { HomePage } from "@/pages/HomePage"
@@ -17,9 +17,11 @@ const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage").then(mo
 const AudiencePage = lazy(() => import("@/pages/AudiencePage").then(module => ({ default: module.AudiencePage })))
 
 function App() {
+  const isHome = useLocation().pathname === "/"
+
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+      {!isHome && <Header />}
 
 
 
@@ -79,7 +81,7 @@ function App() {
 
 
 
-      <Footer />
+      {!isHome && <Footer />}
     </div>
   )
 }
