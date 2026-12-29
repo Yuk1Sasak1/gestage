@@ -3,7 +3,7 @@ export type HomeLanguage = "ja" | "en"
 
 export const homeCopy = {
   ja: {
-    description: "指先と声でスライドを操作。聴衆とつながる、新しいプレゼンテーション。",
+    description: "身振りと声で、思いのままにスライドを操る。もっと自由なプレゼンテーションを。",
     join: "発表に参加",
     start: "発表を始める",
     ending: "身振りと声で、より自然なプレゼンテーションを。",
@@ -17,7 +17,7 @@ export const homeCopy = {
     privacy: "プライバシーポリシー",
   },
   en: {
-    description: "Control slides with your hands and voice. Connect with your audience, naturally.",
+    description: "Control your slides with gestures and voice. A freer way to present.",
     join: "Join a session",
     start: "Start presenting",
     ending: "A more natural way to present.",
