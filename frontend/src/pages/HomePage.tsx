@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
+import { UserRound, Folder, LogOut } from "lucide-react"
 import { BrandLogo } from "@/components/layout/BrandLogo"
 import { PresentationPreview } from "@/components/home/PresentationPreview"
 import { FeatureSection } from "@/components/home/FeatureSection"
-import { homeCopy, resolveHomeLanguage, type HomeLanguage } from "@/components/home/homeContent"
+import { homeCopy, resolveHomeLanguage, showHomeAccount, type HomeLanguage } from "@/components/home/homeContent"
 import { useHomeMotion } from "@/components/home/useHomeMotion"
 import { useAuth } from "@/hooks/useAuth"
 import { supabase } from "@/lib/supabase"
@@ -17,16 +18,40 @@ function initialLanguage() {
   return resolveHomeLanguage(saved, navigator.language)
 }
 
-function HomeFooter({ language }: { language: HomeLanguage }) {
+function HomeAccount({ language }: { language: HomeLanguage }) {
   const { user, loading } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
+  const menu = useRef<HTMLDetailsElement>(null)
   const copy = homeCopy[language]
+  const visible = showHomeAccount(loading, user)
+
+  useEffect(() => {
+    if (!visible) return
+    function closeOutside(event: PointerEvent) {
+      const details = menu.current
+      if (details?.open && event.target instanceof Node && !details.contains(event.target)) details.open = false
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      const details = menu.current
+      if (event.key === "Escape" && details?.open) {
+        details.open = false
+        details.querySelector("summary")?.focus()
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside)
+    document.addEventListener("keydown", closeOnEscape)
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside)
+      document.removeEventListener("keydown", closeOnEscape)
+    }
+  }, [visible])
 
   async function logout() {
     setSigningOut(true)
     try {
       const { error } = await supabase.auth.signOut()
       if (error) throw error
+      if (menu.current) menu.current.open = false
       window.scrollTo({ top: 0 })
     } catch (error) {
       console.error(error)
@@ -36,17 +61,25 @@ function HomeFooter({ language }: { language: HomeLanguage }) {
     }
   }
 
+  if (!visible) return null
+
+  return (
+    <details className="home-account" ref={menu}>
+      <summary aria-label={copy.account} title={copy.account}><UserRound size={19} aria-hidden="true" /></summary>
+      <div className="home-account-panel">
+        <Link to="/library" onClick={() => { if (menu.current) menu.current.open = false }}><Folder size={17} aria-hidden="true" />{copy.library}</Link>
+        <button type="button" onClick={() => void logout()} disabled={signingOut}><LogOut size={17} aria-hidden="true" />{copy.logout}</button>
+      </div>
+    </details>
+  )
+}
+
+function HomeFooter({ language }: { language: HomeLanguage }) {
+  const copy = homeCopy[language]
   return (
     <footer className="home-footer">
       <Link to="/" onClick={() => window.scrollTo({ top: 0 })}><BrandLogo /></Link>
-      <nav className="home-footer-links" aria-label={language === "ja" ? "アカウントとサイト情報" : "Account and site information"}>
-        {!loading && (user && !user.is_anonymous ? <>
-          <Link to="/library">{copy.library}</Link>
-          <button type="button" onClick={() => void logout()} disabled={signingOut}>{copy.logout}</button>
-        </> : <>
-          <Link to="/login">{copy.login}</Link>
-          <Link to="/register">{copy.register}</Link>
-        </>)}
+      <nav className="home-footer-links" aria-label={language === "ja" ? "サイト情報" : "Site information"}>
         <Link to="/privacy">{copy.privacy}</Link>
       </nav>
       <span>© {new Date().getFullYear()} GESTAGE</span>
@@ -80,6 +113,7 @@ export function HomePage() {
             </div>
             <Link className="btn secondary" to="/join">{copy.join}</Link>
             <Link className="btn primary" to="/present">{copy.start}</Link>
+            <HomeAccount language={language} />
           </div>
         </header>
       </div>
@@ -96,7 +130,7 @@ export function HomePage() {
         <FeatureSection language={language} />
 
         <section className="ending">
-          <h2>Ideas in motion<span>.</span></h2>
+          <h2>The stage is yours<span>.</span></h2>
           <p>{copy.ending}</p>
         </section>
       </main>

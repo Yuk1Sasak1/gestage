@@ -1918,9 +1918,54 @@
 }
 .gestage-home .home-footer img { width: 96px; height: auto; }
 .gestage-home .home-footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.gestage-home .home-footer-links button { padding: 0; border: 0; background: transparent; color: inherit; }
-.gestage-home .home-footer-links a:hover,
-.gestage-home .home-footer-links button:hover { text-decoration: underline; }
+.gestage-home .home-footer-links a:hover { text-decoration: underline; }
+.gestage-home .home-account { position: relative; flex-shrink: 0; }
+.gestage-home .home-account summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #dedee1;
+  border-radius: 50%;
+  background: #f6f6f7;
+  color: #18181a;
+}
+.gestage-home .home-account summary::-webkit-details-marker { display: none; }
+.gestage-home .home-account summary:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.gestage-home .home-account[open] summary,
+.gestage-home .home-account summary:hover { background: #eaeaec; }
+.gestage-home .home-account-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 9px);
+  min-width: 178px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px #18181a14;
+  z-index: 1;
+}
+.gestage-home .home-account-panel a,
+.gestage-home .home-account-panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  color: #18181a;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.gestage-home .home-account-panel a:hover,
+.gestage-home .home-account-panel button:not(:disabled):hover { background: #f3f3f4; }
+.gestage-home .home-account-panel button:disabled { opacity: .55; }
 .gestage-home .page-nav { position: relative; white-space: nowrap; }
 .gestage-home .hero-page-first { animation: gestage-home-heroPageFirst 12.6s infinite linear; }
 .gestage-home .hero-page-second {
@@ -1949,6 +1994,8 @@
 @media (max-width: 700px) {
   .gestage-home .home-footer { width: calc(100% - 36px); }
   .gestage-home .home-footer-links { width: 100%; order: 1; }
+  .gestage-home .home-account { grid-column: 2; grid-row: 1; justify-self: end; }
+  .gestage-home .header-actions:has(.home-account) .language { margin-right: 48px; }
 }
 @media (max-width: 365px) {
   .gestage-home .home-footer { width: calc(100% - 28px); }

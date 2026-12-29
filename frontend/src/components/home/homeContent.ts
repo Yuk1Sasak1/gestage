@@ -9,6 +9,7 @@ export const homeCopy = {
     ending: "身振りと声で、より自然なプレゼンテーションを。",
     features: "Gestageの機能",
     joined: "参加しました",
+    account: "アカウントメニュー",
     library: "マイ資料",
     logout: "ログアウト",
     logoutError: "ログアウトに失敗しました。",
@@ -23,6 +24,7 @@ export const homeCopy = {
     ending: "A more natural way to present.",
     features: "Gestage features",
     joined: "Participant joined",
+    account: "Account menu",
     library: "My presentations",
     logout: "Sign out",
     logoutError: "Could not sign out.",
@@ -51,6 +53,10 @@ export const homeFeatures = [
 ] as const
 
 export type HomeFeature = typeof homeFeatures[number]
+
+export function showHomeAccount(loading: boolean, user: { is_anonymous?: boolean } | null): boolean {
+  return !loading && user !== null && !user.is_anonymous
+}
 
 export function resolveHomeLanguage(saved: string | null, browserLanguage: string): HomeLanguage {
   if (saved === "ja" || saved === "en") return saved

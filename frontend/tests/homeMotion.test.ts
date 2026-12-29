@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { chooseActiveDemo, type DemoVisibility } from "../src/components/home/motionSelection.ts"
-import { homeFeatures, resolveHomeLanguage } from "../src/components/home/homeContent.ts"
+import { homeFeatures, resolveHomeLanguage, showHomeAccount } from "../src/components/home/homeContent.ts"
 
 const demo = (top: number, bottom: number, flags: Partial<DemoVisibility> = {}): DemoVisibility =>
   ({ top, bottom, finished: false, running: false, ready: true, ...flags })
@@ -32,4 +32,11 @@ test("all five demos have unique keys and distinct sample slide pages", () => {
   for (const feature of homeFeatures) {
     assert.ok(feature.duration > 0 && feature.title.ja && feature.title.en)
   }
+})
+test("home account menu only appears for signed-in non-anonymous users", () => {
+  assert.equal(showHomeAccount(true, null), false)
+  assert.equal(showHomeAccount(true, { is_anonymous: false }), false)
+  assert.equal(showHomeAccount(false, null), false)
+  assert.equal(showHomeAccount(false, { is_anonymous: true }), false)
+  assert.equal(showHomeAccount(false, { is_anonymous: false }), true)
 })
