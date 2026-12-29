@@ -87,7 +87,7 @@ export function HomePage() {
       <main>
         <section className="hero">
           <div className="hero-copy">
-            <h1>Present,<br />naturally<span>.</span></h1>
+            <h1>Present<br />in motion<span>.</span></h1>
             <p>{copy.description}</p>
           </div>
           <div className="hero-view"><PresentationPreview /></div>
