@@ -96,7 +96,7 @@ export function HomePage() {
         <FeatureSection language={language} />
 
         <section className="ending">
-          <h2>Ideas in motion<span>.</span></h2>
+          <h2>The stage is yours<span>.</span></h2>
           <p>{copy.ending}</p>
         </section>
       </main>
